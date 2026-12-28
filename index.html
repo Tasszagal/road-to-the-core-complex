@@ -29,10 +29,7 @@
   .bar-fill { height:100%; background:linear-gradient(90deg,#dc2626,#f59e0b); transition:0.25s; }
   .mob-box { display:none; background:#1c1229; border:2px solid #7e22ce; border-radius:8px; padding:9px; margin-bottom:8px; font-size:0.82rem; }
   .btn-group { display:flex; flex-wrap:wrap; gap:6px; margin:7px 0; }
-  button {
-    position:relative; background:#24314a; color:#fff; border:1px solid #3c4f73;
-    padding:7px 11px; border-radius:6px; cursor:pointer; font-weight:600; font-size:0.78rem;
-  }
+  button { position:relative; background:#24314a; color:#fff; border:1px solid #3c4f73; padding:7px 11px; border-radius:6px; cursor:pointer; font-weight:600; font-size:0.78rem; }
   button:hover:not(:disabled) { border-color:var(--gold); background:#314263; }
   button:disabled { opacity:0.42; cursor:not-allowed; }
   button.gold { background:#b45309; border-color:var(--gold); }
@@ -40,45 +37,22 @@
   button.purple { background:#6b21a8; border-color:#c084fc; }
   button.red { background:#991b1b; border-color:var(--red); }
 
-  /* Universal Instant Hover Tooltip for Buttons, Cards & Setup Controls */
-  [data-tip] { position: relative; }
+  [data-tip] { position:relative; }
   [data-tip]:hover::after {
-    content: attr(data-tip);
-    position: absolute;
-    bottom: calc(100% + 7px);
-    left: 50%;
-    transform: translateX(-50%);
-    background: #070a12;
-    color: #f8fafc;
-    border: 1px solid var(--gold);
-    border-radius: 6px;
-    padding: 6px 9px;
-    font-size: 0.74rem;
-    font-weight: 400;
-    line-height: 1.35;
-    width: max-content;
-    max-width: 250px;
-    white-space: normal;
-    text-align: left;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.8);
-    z-index: 60;
-    pointer-events: none;
+    content:attr(data-tip); position:absolute; bottom:calc(100% + 7px); left:50%; transform:translateX(-50%);
+    background:#070a12; color:#f8fafc; border:1px solid var(--gold); border-radius:6px; padding:6px 9px;
+    font-size:0.74rem; font-weight:400; line-height:1.35; width:max-content; max-width:250px;
+    white-space:normal; text-align:left; box-shadow:0 6px 18px rgba(0,0,0,0.85); z-index:60; pointer-events:none;
   }
   [data-tip]:hover::before {
-    content: "";
-    position: absolute;
-    bottom: calc(100% + 2px);
-    left: 50%;
-    transform: translateX(-50%);
-    border: 5px solid transparent;
-    border-top-color: var(--gold);
-    z-index: 61;
-    pointer-events: none;
+    content:""; position:absolute; bottom:calc(100% + 2px); left:50%; transform:translateX(-50%);
+    border:5px solid transparent; border-top-color:var(--gold); z-index:61; pointer-events:none;
   }
 
   .log { background:#070a12; border:1px solid var(--border); border-radius:6px; height:175px; overflow-y:auto; padding:9px; font-size:0.8rem; line-height:1.45; }
   .log div { margin-bottom:4px; border-bottom:1px solid #141c2e; padding-bottom:2px; }
   .setup-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:8px 0; }
+  .slot-box { background:#101624; border:1px solid var(--border); padding:8px; border-radius:6px; }
   select { background:#0b0f19; color:#fff; border:1px solid var(--border); padding:6px 8px; border-radius:5px; font-size:0.82rem; }
   .tag { display:inline-block; padding:1px 5px; border-radius:4px; background:#1e293b; color:var(--gold); font-weight:700; font-size:0.7rem; }
 </style>
@@ -86,10 +60,10 @@
 <body>
 
 <h1>The Road to the Core</h1>
-<div class="sub">Rules &amp; Mechanics v2.0 &bull; Standard &amp; Fast-Play Modes &bull; 4–8 Players &bull; Hover Any Button or Card for Details</div>
+<div class="sub">Rules &amp; Mechanics v2.0 &bull; Standard &amp; Fast-Play Modes &bull; 2–8 Players &bull; Hover Any Button or Card for Details</div>
 
 <div id="setupView" class="panel" style="max-width:680px; width:100%;">
-  <h2 style="margin-top:0; color:var(--gold); font-size:1.1rem;">Match Setup (4–8 Players or 2P Quick Duel)</h2>
+  <h2 style="margin-top:0; color:var(--gold); font-size:1.1rem;">Match Setup (2–8 Players)</h2>
   <div class="setup-grid">
     <div data-tip="Fast-Play caps upgrades at +3 (+2 per tier) and grants 1 Focus Token per turn. Standard caps at +6 (+1 per tier) and uses 2d6 doubles for free movement.">
       <label style="font-size:0.78rem; color:var(--muted);">Game Mode</label><br>
@@ -110,7 +84,38 @@
       </select>
     </div>
   </div>
-  <div id="playerSlots" class="setup-grid" style="margin-top:10px;"></div>
+
+  <div id="playerSlots" class="setup-grid" style="margin-top:10px;">
+    <div class="slot-box" data-tip="Choose Player 1's Race and controller.">
+      <strong style="color:#f7c948; font-size:0.82rem;">Player 1</strong>
+      <div style="display:flex; gap:5px; margin-top:5px;">
+        <select id="race_0" style="flex:1;"><option value="Golems" selected>Golems</option><option value="Elves">Elves</option><option value="Orcs">Orcs</option><option value="Shadows">Shadows</option></select>
+        <select id="ctrl_0"><option value="human" selected>Human</option><option value="bot">AI Bot</option></select>
+      </div>
+    </div>
+    <div class="slot-box" data-tip="Choose Player 2's Race and controller.">
+      <strong style="color:#38bdf8; font-size:0.82rem;">Player 2</strong>
+      <div style="display:flex; gap:5px; margin-top:5px;">
+        <select id="race_1" style="flex:1;"><option value="Golems">Golems</option><option value="Elves" selected>Elves</option><option value="Orcs">Orcs</option><option value="Shadows">Shadows</option></select>
+        <select id="ctrl_1"><option value="human" selected>Human</option><option value="bot">AI Bot</option></select>
+      </div>
+    </div>
+    <div class="slot-box" data-tip="Choose Player 3's Race and controller.">
+      <strong style="color:#22c55e; font-size:0.82rem;">Player 3</strong>
+      <div style="display:flex; gap:5px; margin-top:5px;">
+        <select id="race_2" style="flex:1;"><option value="Golems">Golems</option><option value="Elves">Elves</option><option value="Orcs" selected>Orcs</option><option value="Shadows">Shadows</option></select>
+        <select id="ctrl_2"><option value="human">Human</option><option value="bot" selected>AI Bot</option></select>
+      </div>
+    </div>
+    <div class="slot-box" data-tip="Choose Player 4's Race and controller.">
+      <strong style="color:#f43f5e; font-size:0.82rem;">Player 4</strong>
+      <div style="display:flex; gap:5px; margin-top:5px;">
+        <select id="race_3" style="flex:1;"><option value="Golems">Golems</option><option value="Elves">Elves</option><option value="Orcs">Orcs</option><option value="Shadows" selected>Shadows</option></select>
+        <select id="ctrl_3"><option value="human">Human</option><option value="bot" selected>AI Bot</option></select>
+      </div>
+    </div>
+  </div>
+
   <button type="button" class="gold" style="width:100%; padding:10px; margin-top:10px; font-size:0.9rem; text-align:center;" onclick="launchGame()" data-tip="Assigns Outer Rim Gates (1–8), selects a random Ring 3 Quadrant Boss, and starts Round 1.">
     Roll Starting Gates (1–8) &amp; Start Match
   </button>
@@ -225,7 +230,7 @@ const RACE_TIPS = {
     s3: ["Thrill of Hunt (1/Game)", "Thrill of the Hunt: Steal up to 2 Resources from a rival in your Ring (once per game)."]
   },
   Shadows: {
-    s1: ["Phase Shift (1 Res)", "Phase Shift: Spend 1 Resource to phase through obstacles and guarantee free pathing this turn."],
+    s1: ["Phase Shift (1 Res)", "Phase Shift: Use BEFORE Advancing to guarantee free pathing AND slip past the Ring's Mob without combat."],
     s2: ["Backstab (2 CD)", "Backstab: Strike your active target for +3 bonus damage (2-turn cooldown)."],
     s3: ["Shadow Sabotage (1/Game)", "Shadow Sabotage: Redirect your Ring 1–4 Tower damage onto an opponent in the same Ring (once per game)."]
   }
@@ -281,20 +286,21 @@ function renderSetupSlots() {
   box.innerHTML = "";
   for (let i=0; i<n; i++) {
     const isBot = i >= 2 ? "selected" : "";
+    let opts = "";
+    for (let ri=0; ri<RACES.length; ri++) {
+      opts += '<option value="'+RACES[ri]+'" '+(ri===i%4?'selected':'')+'>'+RACES[ri]+'</option>';
+    }
     box.innerHTML +=
-      '<div style="background:#101624; border:1px solid var(--border); padding:8px; border-radius:6px;" data-tip="Configure Player '+(i+1)+'\'s Race (Golems, Elves, Orcs, or Shadows) and whether they are Human or AI-controlled.">' +
+      '<div class="slot-box" data-tip="Configure Player '+(i+1)+'\'s Race and controller.">' +
       '<strong style="color:'+COLORS[i]+'; font-size:0.82rem;">Player '+(i+1)+'</strong>' +
       '<div style="display:flex; gap:5px; margin-top:5px;">' +
-      '<select id="race_'+i+'" style="flex:1;">' +
-      RACES.map((r,ri)=>'<option value="'+r+'" '+(ri===i%4?'selected':'')+'>'+r+'</option>').join("") +
-      '</select>' +
+      '<select id="race_'+i+'" style="flex:1;">' + opts + '</select>' +
       '<select id="ctrl_'+i+'">' +
       '<option value="human">Human</option>' +
       '<option value="bot" '+isBot+'>AI Bot</option>' +
       '</select></div></div>';
   }
 }
-renderSetupSlots();
 
 function backToSetup() {
   document.getElementById("gameView").style.display = "none";
@@ -309,12 +315,11 @@ function launchGame() {
 
   const players = [];
   for (let i=0; i<count; i++) {
-    const gate = (i % 8) + 1;
     players.push({
       id:i, name:"P"+(i+1),
       race:document.getElementById("race_"+i).value,
       isBot:document.getElementById("ctrl_"+i).value === "bot",
-      color:COLORS[i], gate:gate, ring:1, hp:30, maxHp:30,
+      color:COLORS[i], gate:(i % 8) + 1, ring:1, hp:30, maxHp:30,
       atkTier:0, defTier:0, res:2,
       focus:mode==="fast", focusOn:false,
       moved:false, lastMode:"normal", rerolled:false,
@@ -330,7 +335,7 @@ function launchGame() {
     mode:mode, players:players, turn:0, round:1,
     boss:boss, bossDead:false,
     coreEntries:0, coreCountdown:3, coreStarted:false,
-    mystPool:[...MYSTICAL_DECK].sort(()=>Math.random()-0.5),
+    mystPool:MYSTICAL_DECK.slice().sort(function(){ return Math.random()-0.5; }),
     over:false
   };
 
@@ -345,8 +350,8 @@ function launchGame() {
 
 function renderTokens() {
   const wrap = document.getElementById("boardWrap");
-  wrap.querySelectorAll(".tok").forEach(e=>e.remove());
-  G.players.forEach(p => {
+  wrap.querySelectorAll(".tok").forEach(function(e){ e.remove(); });
+  G.players.forEach(function(p) {
     const d = document.createElement("div");
     d.className = "tok";
     d.id = "tok_"+p.id;
@@ -376,9 +381,9 @@ function getDef(p) {
 }
 
 function pickOpponent(p) {
-  const alive = G.players.filter(x => x.alive && x.id !== p.id);
+  const alive = G.players.filter(function(x){ return x.alive && x.id !== p.id; });
   if (!alive.length) return null;
-  const sameRing = alive.filter(x => x.ring === p.ring);
+  const sameRing = alive.filter(function(x){ return x.ring === p.ring; });
   return (sameRing.length ? sameRing : alive)[0];
 }
 
@@ -421,7 +426,7 @@ function moveAction(mode) {
     else log(p.name+" moved along "+RINGS[p.ring]+".");
   } else if (p.ring === 3) {
     if (!G.bossDead) {
-      const mates = G.players.filter(x => x.alive && x.ring === 3);
+      const mates = G.players.filter(function(x){ return x.alive && x.ring === 3; });
       if (mates.length < 2) {
         log("<strong>"+p.name+"</strong> reached Boss Arena! Waiting for a 2nd player in Ring 3.");
       } else {
@@ -443,7 +448,7 @@ function moveAction(mode) {
       } else {
         log("<strong>"+p.name+" ENTERED THE CORE (2/2)!</strong> Final 1v1 PvP Duel is live!");
       }
-      const rivalInCore = G.players.find(x => x.alive && x.id !== p.id && x.ring === 5);
+      const rivalInCore = G.players.find(function(x){ return x.alive && x.id !== p.id && x.ring === 5; });
       if (rivalInCore) {
         p.enemy = { name:rivalInCore.name+" ("+rivalInCore.race+")", hp:rivalInCore.hp, maxHp:30, dmg:getAtk(rivalInCore), trait:"Core 1v1 PvP Opponent!", pvpTarget:rivalInCore };
       }
@@ -452,7 +457,7 @@ function moveAction(mode) {
       log(p.name+" stalled in Ring 4!");
     }
   } else if (p.ring === 5) {
-    const rivalInCore = G.players.find(x => x.alive && x.id !== p.id && x.ring === 5);
+    const rivalInCore = G.players.find(function(x){ return x.alive && x.id !== p.id && x.ring === 5; });
     if (rivalInCore) {
       p.enemy = { name:rivalInCore.name+" ("+rivalInCore.race+")", hp:rivalInCore.hp, maxHp:30, dmg:getAtk(rivalInCore), trait:"Core 1v1 PvP Opponent!", pvpTarget:rivalInCore };
       updateAll(); return;
@@ -460,6 +465,10 @@ function moveAction(mode) {
   }
 
   if (!p.enemy && p.ring <= 4) {
+    if (p.race === "Shadows" && p.s1Turn && mode !== "farm") {
+      log("<strong>"+p.name+" (Phase Shift):</strong> Slipped past Ring "+p.ring+" guards without triggering combat!");
+      updateAll(); return;
+    }
     const m = JSON.parse(JSON.stringify(MOBS[p.ring]));
     if (mode === "hard") { m.name += " [Harder Route]"; m.hp += 2; m.maxHp += 2; m.dmg += 1; m.hard = true; }
     p.enemy = m;
@@ -477,7 +486,7 @@ function doAttack() {
   let atk = getAtk(p) + mod;
 
   if (!t.pvpTarget) {
-    if (t.name.startsWith("Lvl 3") && p.atkTier === 0) atk -= 1;
+    if (t.name.indexOf("Lvl 3") === 0 && p.atkTier === 0) atk -= 1;
     if (t === G.boss && G.boss.id === "golem" && !p.berserk) atk -= 1;
   }
 
@@ -506,8 +515,8 @@ function doAttack() {
     t.hp = 0; p.enemy = null;
     if (t === G.boss) {
       G.bossDead = true;
-      const fighters = G.players.filter(x => x.alive && x.ring === 3);
-      fighters.forEach(f => {
+      const fighters = G.players.filter(function(x){ return x.alive && x.ring === 3; });
+      fighters.forEach(function(f) {
         f.hp = Math.min(30, f.hp + 8);
         if (G.mystPool.length) {
           f.myst = G.mystPool.pop();
@@ -524,15 +533,15 @@ function doAttack() {
       log(p.name+": "+msg);
     }
   } else {
-    if (t.name.startsWith("Lvl 1")) p.snared = true;
-    if (t.name.startsWith("Lvl 2")) p.extraTower += 1;
-    if (t.name.startsWith("Lvl 4") && p.ring < 4) p.ring++;
+    if (t.name.indexOf("Lvl 1") === 0) p.snared = true;
+    if (t.name.indexOf("Lvl 2") === 0) p.extraTower += 1;
+    if (t.name.indexOf("Lvl 4") === 0 && p.ring < 4) p.ring++;
 
     const def = getDef(p);
     if (p.race === "Shadows" && !p.jammed && t !== G.boss && d6() < 4) {
       log("<strong>"+p.name+" Stealth:</strong> Mob missed counter-attack (needed 4+)!");
     } else if (t === G.boss && G.boss.id === "hydra") {
-      const mate = G.players.find(x => x.alive && x.ring === 3 && x.id !== p.id) || p;
+      const mate = G.players.find(function(x){ return x.alive && x.ring === 3 && x.id !== p.id; }) || p;
       p.hp -= Math.max(1, 4 - def);
       mate.hp -= Math.max(1, 4 - getDef(mate));
       log("<strong>Hydra Multi-Headed:</strong> Splits two 4-DMG strikes across "+p.name+" &amp; "+mate.name+"!");
@@ -603,7 +612,7 @@ function useSkill1() {
   if (p.race === "Golems") { p.bulwark = true; log("<strong>"+p.name+" (Bulwark):</strong> Halved Tower DMG this round!"); }
   if (p.race === "Elves") { if (p.ring < 4) p.ring++; log("<strong>"+p.name+" (Wind Walk):</strong> Surged forward!"); }
   if (p.race === "Orcs") { if (p.ring < 4) p.ring++; log("<strong>"+p.name+" (Charge):</strong> Charged inward!"); }
-  if (p.race === "Shadows") { p.focusOn = true; log("<strong>"+p.name+" (Phase Shift):</strong> Phased through traps with free pathing!"); }
+  if (p.race === "Shadows") { p.focusOn = true; log("<strong>"+p.name+" (Phase Shift):</strong> Free pathing &amp; stealth advance ready!"); }
   updateAll();
 }
 
@@ -711,12 +720,12 @@ function towerPhase() {
   if (!G.bossDead && G.boss.id === "beast") {
     G.boss.rounds++;
     if (G.boss.rounds % 3 === 0) {
-      G.players.filter(x => x.alive && x.ring === 3).forEach(x => x.hp -= 6);
+      G.players.filter(function(x){ return x.alive && x.ring === 3; }).forEach(function(x){ x.hp -= 6; });
       log("<strong>Beast Cleave Juggernaut!</strong> Deals 6 DMG to all Ring 3 fighters!");
     }
   }
 
-  G.players.filter(x => x.alive).forEach(pl => {
+  G.players.filter(function(x){ return x.alive; }).forEach(function(pl) {
     if (pl.ring === 3 && G.bossDead) return;
     let dmg = TOWER_DMG[pl.ring] + pl.extraTower;
     const armRed = Math.min(4, pl.arm * (G.mode === "fast" ? 2 : 1));
@@ -727,14 +736,14 @@ function towerPhase() {
       if (pl.bulwark) dmg = Math.floor(dmg / 2);
     }
     if (pl.redirect) {
-      const target = G.players.find(x => x.alive && x.id !== pl.id && x.ring === pl.ring);
+      const target = G.players.find(function(x){ return x.alive && x.id !== pl.id && x.ring === pl.ring; });
       if (target) { target.hp -= dmg; log("<strong>Shadow Sabotage:</strong> Redirected "+dmg+" Tower DMG to "+target.name+"!"); return; }
     }
     pl.hp -= dmg;
     log("&bull; "+RINGS[pl.ring]+" Towers hit "+pl.name+" for <strong>"+dmg+" DMG</strong>.");
   });
 
-  G.players.forEach(pl => { pl.bulwark = false; pl.redirect = false; pl.extraTower = 0; pl.jammed = false; pl.totemHealed = 0; });
+  G.players.forEach(function(pl){ pl.bulwark = false; pl.redirect = false; pl.extraTower = 0; pl.jammed = false; pl.totemHealed = 0; });
   if (checkDeaths()) return;
 
   if (G.coreStarted && G.coreEntries < 2) {
@@ -748,13 +757,13 @@ function towerPhase() {
   }
 
   G.round++;
-  G.turn = G.players.findIndex(x => x.alive);
+  G.turn = G.players.findIndex(function(x){ return x.alive; });
   if (G.turn !== -1) prepTurn(cur());
 }
 
 function checkDeaths() {
-  G.players.forEach(p => { if (p.alive && p.hp <= 0) { p.hp = 0; p.alive = false; log("<strong>"+p.name+" was eliminated!</strong>"); } });
-  const survivors = G.players.filter(x => x.alive);
+  G.players.forEach(function(p){ if (p.alive && p.hp <= 0) { p.hp = 0; p.alive = false; log("<strong>"+p.name+" was eliminated!</strong>"); } });
+  const survivors = G.players.filter(function(x){ return x.alive; });
   if (survivors.length === 0) {
     G.over = true; log("<strong style='color:var(--red);'>NO SURVIVORS!</strong> Game ends with no winner."); return true;
   }
@@ -785,7 +794,7 @@ function updateAll() {
 
   const grid = document.getElementById("rosterGrid");
   grid.innerHTML = "";
-  G.players.forEach((pl, idx) => {
+  G.players.forEach(function(pl, idx) {
     const isAct = !G.over && G.turn === idx;
     const mystTip = pl.myst ? (" | Relic: " + MYSTICAL_TIPS[pl.myst]) : "";
     const cardTip = pl.race + " Passive — " + RACE_PASSIVES[pl.race] + mystTip;
@@ -827,7 +836,6 @@ function updateAll() {
     document.getElementById("mobFill").style.width = (p.enemy.hp / p.enemy.maxHp * 100) + "%";
   } else mb.style.display = "none";
 
-  /* Movement & Focus Hover Tooltips */
   const bFarm = document.getElementById("bFarm");
   bFarm.disabled = L || p.moved || !!p.enemy || p.ring === 5;
   bFarm.setAttribute("data-tip", "Stay in " + RINGS[p.ring] + " to fight a Mob and farm Resources without advancing inward.");
@@ -840,15 +848,13 @@ function updateAll() {
 
   const bHard = document.getElementById("bHard");
   bHard.disabled = L || p.moved || !!p.enemy || p.ring >= 4;
-  bHard.setAttribute("data-tip", "Take a risky shortcut inward: Mob gains +2 HP and +1 ATK, but awards +1 bonus Resource" + (p.race === "Orcs" ? " (+2 extra total for Orcs!)." : "."));
+  bHard.setAttribute("data-tip", "Take a risky shortcut inward: Mob gains +2 HP and +1 ATK, but awards +1 bonus Resource.");
 
   const bf = document.getElementById("bFocus");
   bf.style.display = G.mode === "fast" ? "inline-block" : "none";
   bf.disabled = L || !p.focus || p.moved || p.cursed;
   bf.textContent = p.focusOn ? "Focus Primed ✓" : "Use Focus Token";
-  bf.setAttribute("data-tip", p.focusOn
-    ? "Focus Token is primed! Your next movement action is guaranteed to advance inward."
-    : "Prime your turn's Focus Token before moving to override random direction and guarantee inward movement.");
+  bf.setAttribute("data-tip", "Prime your Focus Token before moving to override random direction and guarantee inward advancement.");
 
   const br = document.getElementById("bReroll");
   br.style.display = (p.race === "Elves" || p.myst === "Hourglass") ? "inline-block" : "none";
@@ -857,12 +863,11 @@ function updateAll() {
     ? "Elf Agile Passive: Reroll your movement die once per turn for free."
     : "Hourglass Relic: Spend 1 Resource to reroll your movement die once per round.");
 
-  /* Combat & Dynamic Racial Skills Hover Tooltips */
   const bAtk = document.getElementById("bAtk");
   bAtk.disabled = L || !p.enemy;
   bAtk.setAttribute("data-tip", p.enemy
     ? "Engage " + p.enemy.name + ": deals (" + getAtk(p) + " ATK + 1d6 Mod) minus target Defense. Enemy counter-attacks if it survives!"
-    : "Engage Target: Move first to encounter a Mob, Quadrant Boss, or Core PvP rival.");
+    : "Move first to encounter a Mob, Quadrant Boss, or Core PvP rival.");
 
   const rt = RACE_TIPS[p.race];
   const bs1 = document.getElementById("bS1");
@@ -880,37 +885,8 @@ function updateAll() {
   bs3.setAttribute("data-tip", rt.s3[1]);
   bs3.disabled = L || p.jammed || p.s3Used;
 
-  /* Sabotage, Mystical, Heal, Upgrades & End Turn Tooltips */
   const bsab = document.getElementById("bSab");
   bsab.disabled = L || !p.sabs.length || p.ring === 5;
   if (p.sabs.length) {
     bsab.textContent = "Play " + p.sabs[0];
-    bsab.setAttribute("data-tip", SABOTAGE_TIPS[p.sabs[0]] + " (Playable before entering Ring 5).");
-  } else {
-    bsab.textContent = "Play Sabotage";
-    bsab.setAttribute("data-tip", "No Sabotage Card held. Defeat Mobs or claim Eye to draw Sabotage Cards (playable in Rings 1–4).");
-  }
-
-  const bm = document.getElementById("bMyst");
-  bm.style.display = (p.myst === "Warp" && p.warpCharges > 0) ? "inline-block" : "none";
-  bm.disabled = L || p.ring >= 4;
-  bm.setAttribute("data-tip", "Mystical Warp (" + p.warpCharges + " charges left): Teleport 1 Ring inward immediately (cannot enter Ring 5 directly).");
-
-  const cap = G.mode === "fast" ? 3 : 6;
-  const gainStep = G.mode === "fast" ? 2 : 1;
-  const wCost = p.atkTier >= 3 ? 2 : 1;
-  const aCost = p.arm >= 3 ? 2 : 1;
-
-  const bHeal = document.getElementById("bHeal");
-  bHeal.disabled = L || p.res < 1 || p.hp >= 30 || p.healedTurn;
-  bHeal.setAttribute("data-tip", "Spend 1 Resource Card to restore +4 HP (usable once per turn, up to 30 Max HP).");
-
-  const bWpn = document.getElementById("bWpn");
-  bWpn.textContent = "+Attack (" + wCost + " Res)";
-  bWpn.setAttribute("data-tip", p.ring < 2
-    ? "Advance to Ring 2 (The Thicket) or deeper to access Upgrade Camps for +Attack."
-    : "Spend " + wCost + " Resource(s) to permanently gain +" + gainStep + " Attack (current Tier +" + p.atkTier + " / +" + cap + ").");
-  bWpn.disabled = L || p.ring < 2 || p.atkTier >= cap || p.res < wCost;
-
-  const bArm = document.getElementById("bArm");
-  bArm.text
+    bsab.setAttribute("data-tip", SABOTAGE_TIPS[p
