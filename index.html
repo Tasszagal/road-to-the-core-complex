@@ -29,24 +29,63 @@
   .bar-fill { height:100%; background:linear-gradient(90deg,#dc2626,#f59e0b); transition:0.25s; }
   .mob-box { display:none; background:#1c1229; border:2px solid #7e22ce; border-radius:8px; padding:9px; margin-bottom:8px; font-size:0.82rem; }
   .btn-group { display:flex; flex-wrap:wrap; gap:6px; margin:7px 0; }
-  button { background:#24314a; color:#fff; border:1px solid #3c4f73; padding:7px 10px; border-radius:6px; cursor:pointer; font-weight:600; font-size:0.78rem; }
+  button {
+    position:relative; background:#24314a; color:#fff; border:1px solid #3c4f73;
+    padding:7px 11px; border-radius:6px; cursor:pointer; font-weight:600; font-size:0.78rem;
+  }
   button:hover:not(:disabled) { border-color:var(--gold); background:#314263; }
-  button:disabled { opacity:0.38; cursor:not-allowed; }
+  button:disabled { opacity:0.42; cursor:not-allowed; }
   button.gold { background:#b45309; border-color:var(--gold); }
   button.blue { background:#1d4ed8; border-color:#60a5fa; }
   button.purple { background:#6b21a8; border-color:#c084fc; }
   button.red { background:#991b1b; border-color:var(--red); }
+
+  /* Instant Custom Hover Tooltip (works on both active and disabled buttons) */
+  button[data-tip]:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 7px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #070a12;
+    color: #f8fafc;
+    border: 1px solid var(--gold);
+    border-radius: 6px;
+    padding: 6px 9px;
+    font-size: 0.74rem;
+    font-weight: 400;
+    line-height: 1.35;
+    width: max-content;
+    max-width: 240px;
+    white-space: normal;
+    text-align: left;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.75);
+    z-index: 50;
+    pointer-events: none;
+  }
+  button[data-tip]:hover::before {
+    content: "";
+    position: absolute;
+    bottom: calc(100% + 2px);
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-top-color: var(--gold);
+    z-index: 51;
+    pointer-events: none;
+  }
+
   .log { background:#070a12; border:1px solid var(--border); border-radius:6px; height:175px; overflow-y:auto; padding:9px; font-size:0.8rem; line-height:1.45; }
   .log div { margin-bottom:4px; border-bottom:1px solid #141c2e; padding-bottom:2px; }
   .setup-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:8px 0; }
-  select, input { background:#0b0f19; color:#fff; border:1px solid var(--border); padding:6px 8px; border-radius:5px; font-size:0.82rem; }
+  select { background:#0b0f19; color:#fff; border:1px solid var(--border); padding:6px 8px; border-radius:5px; font-size:0.82rem; }
   .tag { display:inline-block; padding:1px 5px; border-radius:4px; background:#1e293b; color:var(--gold); font-weight:700; font-size:0.7rem; }
 </style>
 </head>
 <body>
 
 <h1>The Road to the Core</h1>
-<div class="sub">Rules &amp; Mechanics v2.0 &bull; Standard &amp; Fast-Play Modes &bull; 4–8 Players &bull; 4 Quadrant Bosses</div>
+<div class="sub">Rules &amp; Mechanics v2.0 &bull; Standard &amp; Fast-Play Modes &bull; 4–8 Players &bull; Hover Any Button for Details</div>
 
 <div id="setupView" class="panel" style="max-width:680px; width:100%;">
   <h2 style="margin-top:0; color:var(--gold); font-size:1.1rem;">Match Setup (4–8 Players or 2P Quick Duel)</h2>
@@ -71,7 +110,7 @@
     </div>
   </div>
   <div id="playerSlots" class="setup-grid" style="margin-top:10px;"></div>
-  <button type="button" class="gold" style="width:100%; padding:10px; margin-top:10px; font-size:0.9rem;" onclick="launchGame()">
+  <button type="button" class="gold" style="width:100%; padding:10px; margin-top:10px; font-size:0.9rem; text-align:center;" onclick="launchGame()">
     Roll Starting Gates (1–8) &amp; Start Match
   </button>
 </div>
@@ -127,28 +166,28 @@
     </div>
 
     <div class="btn-group">
-      <button type="button" class="blue" id="bFarm" onclick="moveAction('farm')">Farm Current Ring</button>
-      <button type="button" class="gold" id="bNorm" onclick="moveAction('normal')">Advance (Normal Path)</button>
-      <button type="button" class="gold" id="bHard" onclick="moveAction('hard')">Advance (Harder Route)</button>
-      <button type="button" id="bFocus" onclick="useFocus()">Use Focus Token</button>
-      <button type="button" id="bReroll" style="display:none;" onclick="rerollMove()">Reroll Move Die</button>
+      <button type="button" class="blue" id="bFarm" onclick="moveAction('farm')" data-tip="Stay in your current Ring to hunt a Mob and farm Resources without advancing inward.">Farm Current Ring</button>
+      <button type="button" class="gold" id="bNorm" onclick="moveAction('normal')" data-tip="Roll movement dice to advance 1 Ring inward along safer standard paths.">Advance (Normal Path)</button>
+      <button type="button" class="gold" id="bHard" onclick="moveAction('hard')" data-tip="Take a risky shortcut inward: the Mob gains +2 HP and +1 ATK, but awards +1 bonus Resource.">Advance (Harder Route)</button>
+      <button type="button" id="bFocus" onclick="useFocus()" data-tip="Prime your turn's Focus Token before moving to override random direction and guarantee inward movement.">Use Focus Token</button>
+      <button type="button" id="bReroll" style="display:none;" onclick="rerollMove()" data-tip="Reroll your movement die once per turn (Elf Agile passive or Hourglass relic for 1 Resource).">Reroll Move Die</button>
     </div>
 
     <div class="btn-group">
-      <button type="button" id="bAtk" onclick="doAttack()" disabled>Attack (1d6 Formula)</button>
-      <button type="button" id="bS1" onclick="useSkill1()">Skill 1 (1 Res)</button>
-      <button type="button" id="bS2" onclick="useSkill2()">Skill 2 (2-Turn CD)</button>
-      <button type="button" id="bS3" onclick="useSkill3()">Skill 3 (1/Game)</button>
+      <button type="button" id="bAtk" onclick="doAttack()" disabled data-tip="Engage the active Mob, Quadrant Boss, or Core PvP rival: deals (Attack + 1d6 Mod - Target Defense).">Engage Target</button>
+      <button type="button" id="bS1" onclick="useSkill1()" data-tip="Racial Utility Skill (costs 1 Resource, usable once per turn).">Skill 1 (1 Res)</button>
+      <button type="button" id="bS2" onclick="useSkill2()" data-tip="Racial Combat Skill (2-turn cooldown).">Skill 2 (2-Turn CD)</button>
+      <button type="button" id="bS3" onclick="useSkill3()" data-tip="Racial Ultimate Skill (usable once per game).">Skill 3 (1/Game)</button>
     </div>
 
     <div class="btn-group">
-      <button type="button" class="purple" id="bSab" onclick="playSabotage()" disabled>Play Sabotage</button>
-      <button type="button" id="bMyst" onclick="useMystical()" style="display:none;">Use Mystical Active</button>
-      <button type="button" id="bHeal" onclick="healAction()">Heal +4 HP (1 Res)</button>
-      <button type="button" id="bWpn" onclick="upgradeAction('wpn')">+Weapon (1 Res)</button>
-      <button type="button" id="bArm" onclick="upgradeAction('arm')">+Armor (1 Res)</button>
-      <button type="button" class="red" id="bEnd" onclick="endTurn()" disabled>End Turn</button>
-      <button type="button" class="gold" id="bNew" style="display:none;" onclick="backToSetup()">New Match</button>
+      <button type="button" class="purple" id="bSab" onclick="playSabotage()" disabled data-tip="Play a Sabotage Card against a rival before either of you enters Ring 5 (The Core).">Play Sabotage</button>
+      <button type="button" id="bMyst" onclick="useMystical()" style="display:none;" data-tip="Activate Mystical Warp to teleport 1 Ring inward (up to Ring 4, twice per game).">Use Mystical Warp</button>
+      <button type="button" id="bHeal" onclick="healAction()" data-tip="Spend 1 Resource Card to restore +4 HP (usable once per turn, up to 30 Max HP).">Heal +4 HP (1 Res)</button>
+      <button type="button" id="bWpn" onclick="upgradeAction('wpn')" data-tip="Spend Resources at an Upgrade Camp (Rings 2–5) to permanently increase your Attack stat.">+Attack (1 Res)</button>
+      <button type="button" id="bArm" onclick="upgradeAction('arm')" data-tip="Spend Resources at an Upgrade Camp (Rings 2–5) to permanently increase Defense (reduces Combat & Tower DMG).">+Defense (1 Res)</button>
+      <button type="button" class="red" id="bEnd" onclick="endTurn()" disabled data-tip="Finish your turn and pass to the next player. Active Ring Towers fire after all players act.">End Turn</button>
+      <button type="button" class="gold" id="bNew" style="display:none;" onclick="backToSetup()" data-tip="Return to the match setup screen to start a new game.">New Match</button>
     </div>
 
     <div class="log" id="logBox"></div>
@@ -161,17 +200,51 @@ const RACES = ["Golems","Elves","Orcs","Shadows"];
 const TOWER_DMG = [0,1,2,4,7,10];
 const RINGS = ["","Ring 1: Outer Rim","Ring 2: The Thicket","Ring 3: The Wall","Ring 4: The Void","Ring 5: The Core"];
 
+const RACE_TIPS = {
+  Golems: {
+    s1: ["Bulwark (1 Res)", "Bulwark: Spend 1 Resource to halve all Tower damage taken at the end of this round (rounded down)."],
+    s2: ["Seismic Slam (2 CD)", "Seismic Slam: Deal +2 bonus damage to your active target (2-turn cooldown)."],
+    s3: ["Core Link (1/Game)", "Core Link: Activate inside Ring 5 to permanently gain +2 Defense for the Core duel (once per game)."]
+  },
+  Elves: {
+    s1: ["Wind Walk (1 Res)", "Wind Walk: Spend 1 Resource to surge +1 Ring inward immediately (blocked if Snared)."],
+    s2: ["Eagle Eye (2 CD)", "Eagle Eye: Strike a Mob from range for your full Attack without taking counter-attack damage (2-turn cooldown)."],
+    s3: ["Nature's Grace (1/Game)", "Nature's Grace: Immediately restore +15 HP while in Rings 1–4 (once per game)."]
+  },
+  Orcs: {
+    s1: ["Charge (1 Res)", "Charge: Spend 1 Resource to rush +1 Ring inward toward the nearest enemy (blocked if Snared)."],
+    s2: ["Berserk (2 CD)", "Berserk: Gain +4 Attack for this turn at the cost of 2 self-damage (2-turn cooldown)."],
+    s3: ["Thrill of Hunt (1/Game)", "Thrill of the Hunt: Steal up to 2 Resources from a rival in your Ring (once per game)."]
+  },
+  Shadows: {
+    s1: ["Phase Shift (1 Res)", "Phase Shift: Spend 1 Resource to phase through obstacles and guarantee free pathing this turn."],
+    s2: ["Backstab (2 CD)", "Backstab: Strike your active target for +3 bonus damage (2-turn cooldown)."],
+    s3: ["Shadow Sabotage (1/Game)", "Shadow Sabotage: Redirect your Ring 1–4 Tower damage onto an opponent in the same Ring (once per game)."]
+  }
+};
+
+const SABOTAGE_TIPS = {
+  Hook: "Hook: Pull a rival 1 Ring outward away from The Core.",
+  Trap: "Trap: Halve target rival's movement roll (rounded down) on their next turn.",
+  Smoke: "Smoke: Active Ring Towers deal +2 bonus damage to target rival at the end of this round.",
+  Curse: "Curse: Force target rival to move randomly next turn (blocks Focus Token and Free Movement).",
+  Bolt: "Bolt: Deal 4 flat damage (ignores Defense) to target rival.",
+  Grease: "Grease: Push target rival 1 Ring outward along connected paths.",
+  Jammer: "Jammer: Disable target rival's Racial Passive and Active Skills until their next turn.",
+  Flare: "Flare: Spawn a Lvl 2 Sentinel (10 HP, 4 ATK) directly onto target rival."
+};
+
 const BOSSES = [
   { id:"beast", name:"Beast (SE Quadrant)", hp:48, maxHp:48, dmg:8, desc:"Cleave Juggernaut: Every 3rd round deals 6 DMG to BOTH players." },
   { id:"dragon", name:"Dragon (NW Quadrant)", hp:44, maxHp:44, dmg:9, desc:"Critical Apex: Attacks lowest-HP player & applies Burn (+2 DMG)." },
   { id:"hydra", name:"Hydra (SW Quadrant)", hp:52, maxHp:52, dmg:8, desc:"Multi-Headed Terror: Splits 2 separate 4-DMG attacks across players." },
-  { id:"golem", name:"Golem Colossus (NE Quadrant)", hp:56, maxHp:56, dmg:10, desc:"Armored Titan: Reflects 2 DMG to +0 weapons; -1 DMG from basic hits." }
+  { id:"golem", name:"Golem Colossus (NE Quadrant)", hp:56, maxHp:56, dmg:10, desc:"Armored Titan: Reflects 2 DMG to +0 Attack; -1 DMG from basic hits." }
 ];
 
 const MOBS = {
   1:{ name:"Lvl 1: Scout", hp:6, maxHp:6, dmg:2, trait:"Snare: Target cannot use Wind Walk or Charge next turn." },
   2:{ name:"Lvl 2: Sentinel", hp:10, maxHp:10, dmg:4, trait:"Beacon: Nearest Ring Tower deals +1 DMG this round." },
-  3:{ name:"Lvl 3: Elite Guard", hp:15, maxHp:15, dmg:6, trait:"Armored: Takes -1 DMG from non-upgraded (+0) weapons." },
+  3:{ name:"Lvl 3: Elite Guard", hp:15, maxHp:15, dmg:6, trait:"Armored: Takes -1 DMG from un-upgraded (+0) Attack." },
   4:{ name:"Lvl 4: Void Stalker", hp:20, maxHp:20, dmg:8, trait:"Gravity Pull: Pulls player 1 tile inward if not killed in 1 turn." }
 };
 
@@ -223,7 +296,7 @@ function launchGame() {
       race:document.getElementById("race_"+i).value,
       isBot:document.getElementById("ctrl_"+i).value === "bot",
       color:COLORS[i], gate:gate, ring:1, hp:30, maxHp:30,
-      wpn:0, arm:0, res:2,
+      atkTier:0, defTier:0, res:2,
       focus:mode==="fast", focusOn:false,
       moved:false, lastMode:"normal", rerolled:false,
       healedTurn:false, s1Turn:false, s2Cd:0, s3Used:false,
@@ -267,7 +340,7 @@ function renderTokens() {
 
 function getAtk(p) {
   const step = G.mode === "fast" ? 2 : 1;
-  let a = 3 + (p.wpn * step);
+  let a = 3 + (p.atkTier * step);
   if (p.berserk) a += 4;
   if (p.myst === "Scythe") a += 2;
   if (p.myst === "Decree" && p.ring === 5) a += 1;
@@ -276,7 +349,7 @@ function getAtk(p) {
 
 function getDef(p) {
   const step = G.mode === "fast" ? 2 : 1;
-  let d = p.arm * step;
+  let d = p.defTier * step;
   if (p.myst === "Cloak") d += 2;
   if (p.myst === "Decree" && p.ring === 5) d += 1;
   if (p.race === "Golems" && p.ring === 5 && !p.jammed) d += 2;
@@ -385,7 +458,7 @@ function doAttack() {
   let atk = getAtk(p) + mod;
 
   if (!t.pvpTarget) {
-    if (t.name.startsWith("Lvl 3") && p.wpn === 0) atk -= 1;
+    if (t.name.startsWith("Lvl 3") && p.atkTier === 0) atk -= 1;
     if (t === G.boss && G.boss.id === "golem" && !p.berserk) atk -= 1;
   }
 
@@ -406,8 +479,8 @@ function doAttack() {
   log(p.name+" rolled <strong>"+d+"</strong> &rarr; dealt <strong>"+dmg+" DMG</strong> to "+t.name+"!");
   applyMystOnHit(p, null, t === G.boss);
 
-  if (t === G.boss && G.boss.id === "golem" && p.wpn === 0) {
-    p.hp -= 2; log("<strong>Golem Reflect:</strong> "+p.name+" took 2 DMG (+0 weapon)!");
+  if (t === G.boss && G.boss.id === "golem" && p.atkTier === 0) {
+    p.hp -= 2; log("<strong>Golem Reflect:</strong> "+p.name+" took 2 DMG (+0 Attack)!");
   }
 
   if (t.hp <= 0) {
@@ -493,7 +566,7 @@ function playSabotage() {
   } else if (card === "Curse") {
     opp.cursed = true; log("<strong>SABOTAGE (Curse):</strong> "+opp.name+" must move randomly next turn!");
   } else if (card === "Bolt") {
-    opp.hp -= 4; log("<strong>SABOTAGE (Bolt):</strong> Dealt 4 flat DMG (ignores Armor) to "+opp.name+"!");
+    opp.hp -= 4; log("<strong>SABOTAGE (Bolt):</strong> Dealt 4 flat DMG (ignores Defense) to "+opp.name+"!");
   } else if (card === "Jammer") {
     opp.jammed = true; log("<strong>SABOTAGE (Jammer):</strong> Disabled "+opp.name+"'s Racial Passive &amp; Skills!");
   } else if (card === "Flare") {
@@ -506,8 +579,7 @@ function playSabotage() {
 function useSkill1() {
   const p = cur();
   if (G.over || p.jammed || p.s1Turn || p.res < 1) return;
-  if (p.race === "Elves" && p.snared) return;
-  if (p.race === "Orcs" && p.snared) return;
+  if ((p.race === "Elves" || p.race === "Orcs") && p.snared) return;
   p.res--; p.s1Turn = true;
   if (p.race === "Golems") { p.bulwark = true; log("<strong>"+p.name+" (Bulwark):</strong> Halved Tower DMG this round!"); }
   if (p.race === "Elves") { if (p.ring < 4) p.ring++; log("<strong>"+p.name+" (Wind Walk):</strong> Surged forward!"); }
@@ -523,6 +595,7 @@ function useSkill2() {
   if (p.race === "Golems" && p.enemy) {
     p.enemy.hp = Math.max(0, p.enemy.hp - 2);
     log("<strong>"+p.name+" (Seismic Slam):</strong> +2 DMG &amp; knocked target back!");
+    if (p.enemy.hp === 0) p.enemy = null;
   } else if (p.race === "Elves" && p.enemy && !p.enemy.pvpTarget) {
     const dmg = Math.max(1, getAtk(p));
     p.enemy.hp = Math.max(0, p.enemy.hp - dmg);
@@ -530,10 +603,11 @@ function useSkill2() {
     if (p.enemy.hp === 0) p.enemy = null;
   } else if (p.race === "Orcs") {
     p.berserk = true; p.hp -= 2;
-    log("<strong>"+p.name+" (Berserk):</strong> +4 ATK this turn (2 self-damage)!");
+    log("<strong>"+p.name+" (Berserk):</strong> +4 Attack this turn (2 self-damage)!");
   } else if (p.race === "Shadows" && p.enemy) {
     p.enemy.hp = Math.max(0, p.enemy.hp - 3);
     log("<strong>"+p.name+" (Backstab):</strong> Struck target for +3 bonus DMG!");
+    if (p.enemy.hp === 0) p.enemy = null;
   }
   checkDeaths(); updateAll();
 }
@@ -576,12 +650,12 @@ function healAction() {
 function upgradeAction(kind) {
   const p = cur();
   const cap = G.mode === "fast" ? 3 : 6;
-  const tier = kind === "wpn" ? p.wpn : p.arm;
+  const tier = kind === "wpn" ? p.atkTier : p.defTier;
   const cost = tier >= 3 ? 2 : 1;
   if (p.res < cost || p.ring < 2 || tier >= cap || G.over) return;
   p.res -= cost;
-  if (kind === "wpn") p.wpn++; else p.arm++;
-  log(p.name+" upgraded "+(kind==="wpn"?"Weapon":"Armor")+" to +"+(tier+1)+"!");
+  if (kind === "wpn") p.atkTier++; else p.defTier++;
+  log(p.name+" upgraded "+(kind==="wpn"?"Attack":"Defense")+" to Tier +"+(tier+1)+"!");
   updateAll();
 }
 
@@ -626,8 +700,8 @@ function towerPhase() {
   G.players.filter(x => x.alive).forEach(pl => {
     if (pl.ring === 3 && G.bossDead) return;
     let dmg = TOWER_DMG[pl.ring] + pl.extraTower;
-    const armRed = Math.min(4, pl.arm * (G.mode === "fast" ? 2 : 1));
-    if (pl.ring <= 4) dmg = Math.max(1, dmg - armRed);
+    const defRed = Math.min(4, pl.defTier * (G.mode === "fast" ? 2 : 1));
+    if (pl.ring <= 4) dmg = Math.max(1, dmg - defRed);
     if (pl.myst === "Aegis") dmg = pl.ring === 5 ? 7 : Math.max(0, dmg - 3);
     if (pl.race === "Golems" && !pl.jammed) {
       dmg = Math.max(1, dmg - 1);
@@ -680,7 +754,7 @@ function runBotTurn() {
   while (p.enemy && !G.over && safety < 10) { doAttack(); safety++; }
   if (!G.over) {
     if (p.hp <= 14 && p.res >= 1 && !p.healedTurn) healAction();
-    if (p.res >= 1 && p.ring >= 2) upgradeAction(p.wpn <= p.arm ? "wpn" : "arm");
+    if (p.res >= 1 && p.ring >= 2) upgradeAction(p.atkTier <= p.defTier ? "wpn" : "arm");
     if (p.sabs.length) playSabotage();
     endTurn();
   }
@@ -697,7 +771,7 @@ function updateAll() {
     grid.innerHTML +=
       '<div class="p-box '+(isAct?'active':'')+' '+(!pl.alive?'dead':'')+'">' +
       '<div style="display:flex;justify-content:space-between;"><strong style="color:'+pl.color+';">'+pl.name+' ('+pl.race+')</strong><span class="tag">'+pl.hp+'/30 HP</span></div>' +
-      'ATK: <strong>'+getAtk(pl)+'</strong> (W+'+pl.wpn+') | DEF: <strong>'+getDef(pl)+'</strong> (A+'+pl.arm+')<br>' +
+      'ATK: <strong>'+getAtk(pl)+'</strong> (+'+pl.atkTier+') | DEF: <strong>'+getDef(pl)+'</strong> (+'+pl.defTier+')<br>' +
       'Res: <strong>'+pl.res+'/6</strong> | '+RINGS[pl.ring].split(":")[0]+' (G'+pl.gate+')<br>' +
       '<span style="color:var(--muted);">Item: '+(pl.myst||"None")+' | Sab: '+(pl.sabs.join(",")||"None")+'</span></div>';
 
@@ -735,6 +809,7 @@ function updateAll() {
   document.getElementById("bFarm").disabled = L || p.moved || !!p.enemy || p.ring === 5;
   document.getElementById("bNorm").disabled = L || p.moved || !!p.enemy;
   document.getElementById("bHard").disabled = L || p.moved || !!p.enemy || p.ring >= 4;
+
   const bf = document.getElementById("bFocus");
   bf.style.display = G.mode === "fast" ? "inline-block" : "none";
   bf.disabled = L || !p.focus || p.moved || p.cursed;
@@ -745,19 +820,55 @@ function updateAll() {
   br.disabled = L || p.jammed || p.rerolled || !p.moved;
 
   document.getElementById("bAtk").disabled = L || !p.enemy;
-  document.getElementById("bS1").disabled = L || p.jammed || p.s1Turn || p.res < 1;
-  document.getElementById("bS2").disabled = L || p.jammed || p.s2Cd > 0 || !p.enemy;
-  document.getElementById("bS3").disabled = L || p.jammed || p.s3Used;
-  document.getElementById("bSab").disabled = L || !p.sabs.length || p.ring === 5;
+
+  /* Dynamic Race Skill Button Labels & Hover Tooltips */
+  const rt = RACE_TIPS[p.race];
+  const bs1 = document.getElementById("bS1");
+  bs1.textContent = rt.s1[0];
+  bs1.setAttribute("data-tip", rt.s1[1]);
+  bs1.disabled = L || p.jammed || p.s1Turn || p.res < 1;
+
+  const bs2 = document.getElementById("bS2");
+  bs2.textContent = rt.s2[0] + (p.s2Cd > 0 ? " [" + p.s2Cd + "]" : "");
+  bs2.setAttribute("data-tip", rt.s2[1]);
+  bs2.disabled = L || p.jammed || p.s2Cd > 0 || (p.race !== "Orcs" && !p.enemy);
+
+  const bs3 = document.getElementById("bS3");
+  bs3.textContent = rt.s3[0];
+  bs3.setAttribute("data-tip", rt.s3[1]);
+  bs3.disabled = L || p.jammed || p.s3Used;
+
+  const bsab = document.getElementById("bSab");
+  bsab.disabled = L || !p.sabs.length || p.ring === 5;
+  if (p.sabs.length) {
+    bsab.textContent = "Play " + p.sabs[0];
+    bsab.setAttribute("data-tip", SABOTAGE_TIPS[p.sabs[0]]);
+  } else {
+    bsab.textContent = "Play Sabotage";
+    bsab.setAttribute("data-tip", "No Sabotage Card held. Defeat Mobs or claim Eye to draw Sabotage Cards (playable in Rings 1–4).");
+  }
 
   const bm = document.getElementById("bMyst");
   bm.style.display = (p.myst === "Warp" && p.warpCharges > 0) ? "inline-block" : "none";
   bm.disabled = L || p.ring >= 4;
 
   const cap = G.mode === "fast" ? 3 : 6;
+  const gainStep = G.mode === "fast" ? 2 : 1;
+  const wCost = p.atkTier >= 3 ? 2 : 1;
+  const aCost = p.arm >= 3 ? 2 : 1;
+
   document.getElementById("bHeal").disabled = L || p.res < 1 || p.hp >= 30 || p.healedTurn;
-  document.getElementById("bWpn").disabled = L || p.ring < 2 || p.wpn >= cap || p.res < (p.wpn >= 3 ? 2 : 1);
-  document.getElementById("bArm").disabled = L || p.ring < 2 || p.arm >= cap || p.res < (p.arm >= 3 ? 2 : 1);
+
+  const bWpn = document.getElementById("bWpn");
+  bWpn.textContent = "+Attack (" + wCost + " Res)";
+  bWpn.setAttribute("data-tip", "Spend " + wCost + " Resource(s) at an Upgrade Camp (Rings 2–5) to permanently gain +" + gainStep + " Attack (max Tier +" + cap + ").");
+  bWpn.disabled = L || p.ring < 2 || p.atkTier >= cap || p.res < wCost;
+
+  const bArm = document.getElementById("bArm");
+  bArm.textContent = "+Defense (" + aCost + " Res)";
+  bArm.setAttribute("data-tip", "Spend " + aCost + " Resource(s) at an Upgrade Camp (Rings 2–5) to permanently gain +" + gainStep + " Defense against Mobs and Towers (max Tier +" + cap + ").");
+  bArm.disabled = L || p.ring < 2 || p.defTier >= cap || p.res < aCost;
+
   document.getElementById("bEnd").disabled = L || !p.moved || !!p.enemy;
   document.getElementById("bNew").style.display = G.over ? "inline-block" : "none";
 }
