@@ -142,19 +142,19 @@
     Team up against one of the <strong>4 Quadrant Bosses</strong> (Beast, Dragon, Hydra, or Golem), then duel in <strong>The Core</strong> (3-round countdown)!
   </p>
   <div class="race-select">
-    <button class="race-btn" onclick="pickRace('Golems')">
+    <button type="button" class="race-btn" data-race="Golems">
       <strong>Golems (Anti-Tower)</strong>
       <span>Passive: &minus;1 Tower DMG (min 1).<br>Skill: Bulwark — Halve Tower DMG (1 Res).<br>Ring 5 Bonus: +2 Defense in Core.</span>
     </button>
-    <button class="race-btn" onclick="pickRace('Elves')">
+    <button type="button" class="race-btn" data-race="Elves">
       <strong>Elves (Pathfinder)</strong>
       <span>Passive: Agile — Reroll movement die 1/turn.<br>Skill: Nature's Grace — Heal +15 HP (once/game, Rings 1–4).</span>
     </button>
-    <button class="race-btn" onclick="pickRace('Orcs')">
+    <button type="button" class="race-btn" data-race="Orcs">
       <strong>Orcs (Brawler)</strong>
       <span>Passive: Battle Lust — +1 Resource on Harder Routes.<br>Skill: Berserk — Gain +4 ATK this turn (take 2 self-DMG).</span>
     </button>
-    <button class="race-btn" onclick="pickRace('Shadows')">
+    <button type="button" class="race-btn" data-race="Shadows">
       <strong>Shadows (Saboteur)</strong>
       <span>Passive: Stealth — 50% dodge vs Mobs (4+ on 1d6).<br>Skill: Backstab (+3 DMG) &amp; Redirect Tower DMG once.</span>
     </button>
@@ -164,7 +164,6 @@
 <div id="gameScreen" class="layout" style="display:none;">
   <div class="card">
     <div class="board-wrap" id="boardWrap">
-      <!-- Uses board.png.webp if uploaded to repo, otherwise automatically displays built-in SVG 5-ring arena -->
       <img src="board.png.webp" alt="The Road to the Core Board" onerror="this.style.display='none'; document.getElementById('fallbackBoard').style.display='block';">
       <svg id="fallbackBoard" viewBox="0 0 400 400" style="display:none;">
         <defs>
@@ -228,22 +227,22 @@
     </div>
 
     <div class="btn-row">
-      <button class="farm" id="btnFarm" onclick="takeMove('farm')">Farm Current Ring</button>
-      <button class="primary" id="btnMoveSafe" onclick="takeMove('normal')">Advance Inward (Normal)</button>
-      <button class="primary" id="btnMoveHard" onclick="takeMove('hard')">Advance (Harder Route)</button>
-      <button id="btnFocus" onclick="toggleFocus()">Use Focus Token</button>
-      <button id="btnReroll" style="display:none;" onclick="elfReroll()">Elf: Reroll Die</button>
+      <button type="button" class="farm" id="btnFarm" onclick="takeMove('farm')">Farm Current Ring</button>
+      <button type="button" class="primary" id="btnMoveSafe" onclick="takeMove('normal')">Advance Inward (Normal)</button>
+      <button type="button" class="primary" id="btnMoveHard" onclick="takeMove('hard')">Advance (Harder Route)</button>
+      <button type="button" id="btnFocus" onclick="toggleFocus()">Use Focus Token</button>
+      <button type="button" id="btnReroll" style="display:none;" onclick="elfReroll()">Elf: Reroll Die</button>
     </div>
 
     <div class="btn-row">
-      <button id="btnAttack" onclick="attackTarget()" disabled>Attack Target (1 Die)</button>
-      <button id="btnSkill" onclick="useRaceSkill()">Racial Skill</button>
-      <button class="sabotage" id="btnSabotage" onclick="useSabotage()" disabled>Play Sabotage Card</button>
-      <button id="btnHeal" onclick="healPlayer()">Heal +4 HP (1 Res)</button>
-      <button id="btnUpWpn" onclick="upgradeGear('wpn')">Upgrade ATK (+2 / 1 Res)</button>
-      <button id="btnUpArm" onclick="upgradeGear('arm')">Upgrade DEF (+2 / 1 Res)</button>
-      <button class="danger" id="btnEndTurn" onclick="endPlayerTurn()" disabled>End Player Turn</button>
-      <button class="primary" id="btnRestart" style="display:none;" onclick="resetGame()">New 2-Player Match</button>
+      <button type="button" id="btnAttack" onclick="attackTarget()" disabled>Attack Target (1 Die)</button>
+      <button type="button" id="btnSkill" onclick="useRaceSkill()">Racial Skill</button>
+      <button type="button" class="sabotage" id="btnSabotage" onclick="useSabotage()" disabled>Play Sabotage Card</button>
+      <button type="button" id="btnHeal" onclick="healPlayer()">Heal +4 HP (1 Res)</button>
+      <button type="button" id="btnUpWpn" onclick="upgradeGear('wpn')">Upgrade ATK (+2 / 1 Res)</button>
+      <button type="button" id="btnUpArm" onclick="upgradeGear('arm')">Upgrade DEF (+2 / 1 Res)</button>
+      <button type="button" class="danger" id="btnEndTurn" onclick="endPlayerTurn()" disabled>End Player Turn</button>
+      <button type="button" class="primary" id="btnRestart" style="display:none;" onclick="resetGame()">New 2-Player Match</button>
     </div>
 
     <div class="log" id="combatLog"></div>
@@ -251,16 +250,25 @@
 </div>
 
 <script>
-const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+let audioCtx = null;
 function playTone(freq, type, duration) {
   try {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (!audioCtx) return;
+    if (audioCtx.state === "suspended") audioCtx.resume();
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
-    osc.type = type; osc.frequency.value = freq;
+    osc.type = type;
+    osc.frequency.value = freq;
     gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-    osc.connect(gain); gain.connect(audioCtx.destination);
-    osc.start(); osc.stop(audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
   } catch (e) {}
 }
 
@@ -276,7 +284,6 @@ const CREATURE_ART = {
   pvp: `<svg viewBox="0 0 64 64" width="58" height="58"><circle cx="32" cy="32" r="20" fill="#1e3a8a" stroke="#38bdf8" stroke-width="2.5"/><polygon points="20,24 30,28 20,30" fill="#fff"/><polygon points="44,24 34,28 44,30" fill="#fff"/><path d="M24 42 L40 42" stroke="#f7c948" stroke-width="3"/></svg>`
 };
 
-/* Rulebook Section 5B: Ring 3 Quadrant Bosses */
 const BOSS_ROSTER = [
   {
     id: "dragon", name: "Dragon (NW Quadrant)", hp: 44, maxHp: 44, dmg: 9,
@@ -300,7 +307,6 @@ const BOSS_ROSTER = [
   }
 ];
 
-/* Rulebook Section 2 & 5A */
 const TOWER_DMG = [0, 1, 2, 4, 7, 10];
 const RING_NAMES = ["", "Ring 1: Outer Rim", "Ring 2: The Thicket", "Ring 3: The Wall", "Ring 4: The Void", "Ring 5: The Core"];
 const MOBS = {
@@ -310,7 +316,6 @@ const MOBS = {
   4: { name: "Lvl 4: Void Stalker", hp: 20, maxHp: 20, dmg: 8, art: "stalker", trait: "Gravity Pull: Pulls player 1 tile inward if not killed in 1 turn." }
 };
 
-/* Rulebook Section 7: Printable Decks */
 const SABOTAGES = [
   { name: "Bolt (4 Flat DMG)", desc: "Deals 4 flat damage (ignores Armor) to rival!" },
   { name: "Curse (Random Move)", desc: "Rival loses Focus Token & Free Movement next turn!" },
@@ -344,6 +349,10 @@ const P2_COORDS = {
 let p1Race = null;
 let G = {};
 
+document.querySelectorAll(".race-btn").forEach(btn => {
+  btn.addEventListener("click", () => pickRace(btn.getAttribute("data-race")));
+});
+
 function makePlayer(id, name, race) {
   return {
     id, name, race, hp: 30, maxHp: 30,
@@ -358,7 +367,6 @@ function makePlayer(id, name, race) {
   };
 }
 
-/* Rulebook Section 4: Streamlined +1 to +3 Upgrade Track (+2 per tier) */
 function getTotalAttack(pl) {
   let total = 3 + (pl.atkTier * 2);
   if (pl.berserkActive) total += 4;
@@ -435,7 +443,9 @@ function toggleFocus() {
 function elfReroll() {
   const p = cur();
   if (p.race !== "Elves" || p.jammed || p.rerolled || !p.moved) return;
-  p.rerolled = true; p.enemy = null; p.moved = false;
+  p.rerolled = true;
+  p.enemy = null;
+  p.moved = false;
   log(`<strong>${p.name} (Agile):</strong> Rerolling movement die!`);
   takeMove(p.lastMode);
 }
@@ -523,7 +533,6 @@ function triggerShake() {
   box.classList.add("shake");
 }
 
-/* Rulebook Section 4: Combat Die & Damage Formula */
 function attackTarget() {
   const p = cur();
   const opp = rival();
@@ -539,13 +548,11 @@ function attackTarget() {
 
   let atk = getTotalAttack(p) + mod;
 
-  /* Shadows Backstab Skill */
   if (p.race === "Shadows" && !p.jammed && target.hp === target.maxHp && !target.isRival) {
     atk += 3;
     log(`<strong>${p.name} Backstab:</strong> +3 DMG!`);
   }
 
-  /* Armored Rules: Lvl 3 Elite Guard & Golem Colossus Boss (-1 vs +0 weapons) */
   if (!target.isRival) {
     if (target.name.startsWith("Lvl 3") && p.atkTier === 0) atk -= 1;
     if (target === G.boss && G.boss.id === "golem" && !p.berserkActive) atk -= 1;
@@ -554,7 +561,6 @@ function attackTarget() {
   playTone(180, "sawtooth", 0.16);
   triggerShake();
 
-  /* PvP Combat in Ring 5 */
   if (target.isRival) {
     let def = getTotalDefense(opp);
     if (d === 6) def = Math.max(0, def - 1);
@@ -568,13 +574,11 @@ function attackTarget() {
     return;
   }
 
-  /* PvE Mob or Quadrant Boss Combat */
   const finalDmg = Math.max(1, atk);
   target.hp -= finalDmg;
   log(`${p.name} rolled <strong>${d}</strong> (${strikeLabel}) &rarr; dealt <strong>${finalDmg} DMG</strong> to ${target.name}!`);
   applyOnHitMysticals(p, target === G.boss);
 
-  /* Golem Colossus Reflects 2 DMG to +0 weapons */
   if (target === G.boss && G.boss.id === "golem" && p.atkTier === 0) {
     p.hp -= 2;
     log(`<strong>Golem Colossus Reflect:</strong> ${p.name} took 2 reflect damage for using a +0 weapon!`);
@@ -604,7 +608,6 @@ function attackTarget() {
       log(`${p.name}: ${lootMsg}`);
     }
   } else {
-    /* Counter-attack if target survives */
     if (target.name.startsWith("Lvl 2")) {
       p.extraTowerDmg += 1;
       log(`<strong>Sentinel Beacon:</strong> Nearest Ring Tower deals +1 DMG this round!`);
@@ -614,7 +617,6 @@ function attackTarget() {
     if (p.race === "Shadows" && !p.jammed && target !== G.boss && rollDie() <= 3) {
       log(`<strong>${p.name} Stealth:</strong> Dodged Mob counter-attack!`);
     } else if (target === G.boss && G.boss.id === "hydra") {
-      /* Hydra splits 2 attacks of 4 DMG across both players */
       const dmgCur = Math.max(1, 4 - def);
       const dmgOpp = Math.max(1, 4 - getTotalDefense(opp));
       p.hp -= dmgCur;
@@ -659,7 +661,6 @@ function applyOnHitMysticals(pl, hitBoss) {
   }
 }
 
-/* Rulebook Section 7B: Sabotage Item Cards */
 function useSabotage() {
   const p = cur();
   const opp = rival();
@@ -692,7 +693,6 @@ function useSabotage() {
   updateUI();
 }
 
-/* Rulebook Section 6: Playable Races & Balanced Skills */
 function useRaceSkill() {
   const p = cur();
   const opp = rival();
@@ -723,7 +723,6 @@ function useRaceSkill() {
   updateUI();
 }
 
-/* Rulebook Section 3.3 & Section 4: Heal (+4 HP max 1/turn) & Streamlined Upgrades */
 function healPlayer() {
   const p = cur();
   if (p.res < 1 || p.hp >= p.maxHp || p.healedThisTurn || G.gameOver) return;
@@ -752,7 +751,6 @@ function upgradeGear(type) {
   updateUI();
 }
 
-/* Rulebook Section 2 & 3.4: End of Round Tower Firing Phase + 3-Round Core Countdown */
 function endPlayerTurn() {
   const p = cur();
   if (!p.moved || p.enemy || G.gameOver) return;
@@ -780,7 +778,6 @@ function resolveEndOfRound() {
   G.players.forEach((pl, idx) => {
     const opp = G.players[1 - idx];
 
-    /* Ring 3 Quadrant Towers shut off once Boss is defeated */
     if (pl.ring === 3 && G.bossDefeated) {
       log(`&bull; ${pl.name} is in Ring 3 (Towers disabled after Boss defeat: 0 DMG).`);
       return;
@@ -788,24 +785,20 @@ function resolveEndOfRound() {
 
     let dmg = TOWER_DMG[pl.ring] + pl.extraTowerDmg;
 
-    /* Armor Tower Reduction (capped at -4 in Rings 1-4, min 1 DMG) */
     const armorTowerRed = Math.min(4, pl.defTier * 2);
     if (pl.ring <= 4) {
       dmg = Math.max(1, dmg - armorTowerRed);
     }
 
-    /* Mystical Aegis Reduction */
     if (pl.mystical && pl.mystical.startsWith("Aegis")) {
       dmg = pl.ring === 5 ? 7 : Math.max(0, dmg - 3);
     }
 
-    /* Golem Passive & Bulwark Skill */
     if (pl.race === "Golems" && !pl.jammed) {
       dmg = Math.max(1, dmg - 1);
       if (pl.bulwark === true) dmg = Math.floor(dmg / 2);
     }
 
-    /* Shadow Sabotage Redirect */
     if (pl.bulwark === "redirect" && pl.ring === opp.ring) {
       opp.hp -= dmg;
       log(`&bull; <strong>Shadow Sabotage!</strong> ${pl.name} redirected <strong>${dmg} Tower DMG</strong> onto ${opp.name}!`);
@@ -815,7 +808,6 @@ function resolveEndOfRound() {
     }
   });
 
-  /* Reset per-round flags */
   G.players.forEach(pl => {
     pl.bulwark = false;
     pl.extraTowerDmg = 0;
@@ -825,7 +817,6 @@ function resolveEndOfRound() {
 
   if (checkElimination()) return;
 
-  /* Rulebook Section 1: The Core Countdown (No-Winner Rule) */
   if (G.coreTriggered && (G.players[0].ring !== 5 || G.players[1].ring !== 5)) {
     G.coreCountdown--;
     if (G.coreCountdown <= 0) {
@@ -875,7 +866,6 @@ function updateUI() {
       ? `Core Collapse: ${G.coreCountdown} rd`
       : "";
 
-  /* Update Player Cards & Board Tokens */
   G.players.forEach((pl, idx) => {
     const card = document.getElementById(`cardP${pl.id}`);
     card.className = "p-card" + (G.turnIdx === idx && !G.gameOver ? ` active-p${pl.id}` : "");
@@ -904,7 +894,6 @@ function updateUI() {
     tok.style.top = coords.top;
   });
 
-  /* Update Boss Banner */
   document.getElementById("bossTitle").textContent = G.bossDefeated
     ? `${G.boss.name} — DEFEATED (Ring 3 Towers Off)`
     : `Ring 3 Boss: ${G.boss.name}`;
@@ -915,7 +904,6 @@ function updateUI() {
   const p = cur();
   const opp = rival();
 
-  /* Turn Banner */
   const banner = document.getElementById("turnBanner");
   if (G.gameOver) {
     banner.innerHTML = `<strong style="color:var(--gold);">GAME OVER!</strong> Click <em>New 2-Player Match</em> below to play again.`;
@@ -925,7 +913,6 @@ function updateUI() {
     }`;
   }
 
-  /* Active Creature / Boss / PvP Encounter Box */
   const cBox = document.getElementById("creatureBox");
   if (p.enemy && !G.gameOver) {
     cBox.style.display = "flex";
@@ -938,7 +925,6 @@ function updateUI() {
     cBox.style.display = "none";
   }
 
-  /* Button States */
   const locked = G.gameOver;
   document.getElementById("btnFarm").disabled = locked || p.moved || !!p.enemy || p.ring === 5;
   document.getElementById("btnMoveSafe").disabled = locked || p.moved || !!p.enemy;
@@ -960,8 +946,16 @@ function updateUI() {
   document.getElementById("btnEndTurn").disabled = locked || !p.moved || !!p.enemy;
   document.getElementById("btnRestart").style.display = locked ? "inline-block" : "none";
 
-  /* Racial Skill Button Label & Availability */
   const btnSkill = document.getElementById("btnSkill");
   if (p.race === "Golems") {
     btnSkill.textContent = "Bulwark: Halve Tower DMG (1 Res)";
-    btnSkill.disabled = locked || p.jammed || p.res < 1
+    btnSkill.disabled = locked || p.jammed || p.res < 1 || p.bulwark;
+  } else if (p.race === "Elves") {
+    btnSkill.textContent = "Nature's Grace (+15 HP, 1/Game)";
+    btnSkill.disabled = locked || p.jammed || p.ultimateUsed || p.ring > 4;
+  } else if (p.race === "Orcs") {
+    btnSkill.textContent = "Berserk (+4 ATK / -2 HP)";
+    btnSkill.disabled = locked || p.jammed || p.berserkActive;
+  } else if (p.race === "Shadows") {
+    btnSkill.textContent = "Shadow Sabotage (Redirect Tower)";
+    btnSkill.disabled = locked || p.jammed || p.ultimateUsed || p.
