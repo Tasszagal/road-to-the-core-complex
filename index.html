@@ -72,7 +72,6 @@
   .modal-card th, .modal-card td { border:1px solid var(--border); padding:5px 8px; text-align:left; }
   .modal-card th { background:#0b0f19; color:var(--gold); }
 
-  /* Character Motion & Combat Animations */
   @keyframes floatIdle {
     0%, 100% { transform: translateY(0px); }
     50% { transform: translateY(-3px); }
@@ -100,9 +99,10 @@
 </head>
 <body>
 
-<div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:center;">
+<div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:center;">
   <h1>The Road to the Core</h1>
   <button type="button" class="gold" onclick="toggleRules(true)" data-tip="Open the 1-Page Tabletop Rulebook">Rules &amp; Guide</button>
+  <button type="button" id="bMute" onclick="toggleMute()" data-tip="Toggle built-in Web Audio sound effects on or off">🔊 Sound: ON</button>
 </div>
 <div class="sub">1-Page Tabletop Edition &bull; 10 HP &bull; 1d6 + ATK vs. Target # &bull; Even Players (2, 4, 6, 8)</div>
 
@@ -156,7 +156,7 @@
     </div>
     <div data-tip="Each player starts with 10 HP, +1 Attack, 0 Defense, and 2 Resource Cubes.">
       <label style="font-size:0.78rem; color:var(--muted);">Ruleset</label><br>
-      <div style="margin-top:8px; color:var(--cyan); font-weight:700; font-size:0.82rem;">1-Page Tabletop Edition (v3.2)</div>
+      <div style="margin-top:8px; color:var(--cyan); font-weight:700; font-size:0.82rem;">1-Page Tabletop Edition (v3.3 Audio)</div>
     </div>
   </div>
   <div id="playerSlots" class="setup-grid" style="margin-top:10px;"></div>
@@ -316,6 +316,66 @@ const SABOTAGE_DECK = ["Hook (-1 Ring)","Bolt (2 DMG)","Smoke (+2 Tower DMG)","F
 const MYSTICAL_DECK = ["Aegis (-2 Tower DMG)","Scythe (+1 ATK)","Cloak (+1 DEF)","Warp (Teleport Inward)"];
 
 let G = {};
+let muted = false;
+let audioCtx = null;
+
+function toggleMute() {
+  muted = !muted;
+  document.getElementById("bMute").textContent = muted ? "🔇 Sound: OFF" : "🔊 Sound: ON";
+  if (!muted) playSfx("buff");
+}
+
+function playSfx(type) {
+  if (muted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    if (type === "dice") {
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(320, now);
+      osc.frequency.exponentialRampToValueAtTime(580, now + 0.12);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.14);
+      osc.start(now); osc.stop(now + 0.14);
+    } else if (type === "hit") {
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.exponentialRampToValueAtTime(70, now + 0.18);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.19);
+      osc.start(now); osc.stop(now + 0.19);
+    } else if (type === "tower") {
+      osc.type = "square";
+      osc.frequency.setValueAtTime(110, now);
+      osc.frequency.exponentialRampToValueAtTime(42, now + 0.3);
+      gain.gain.setValueAtTime(0.16, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.32);
+      osc.start(now); osc.stop(now + 0.32);
+    } else if (type === "buff") {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(440, now);
+      osc.frequency.exponentialRampToValueAtTime(880, now + 0.2);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+      osc.start(now); osc.stop(now + 0.22);
+    } else if (type === "win") {
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(523, now);
+      osc.frequency.setValueAtTime(659, now + 0.12);
+      osc.frequency.setValueAtTime(784, now + 0.24);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.48);
+      osc.start(now); osc.stop(now + 0.48);
+    }
+  } catch (e) {}
+}
+
 function d6() { return Math.floor(Math.random()*6)+1; }
 function cur() { return G.players[G.turn]; }
 function toggleRules(show) { document.getElementById("rulesModal").style.display = show ? "flex" : "none"; }
@@ -370,6 +430,7 @@ function backToSetup() {
 }
 
 function launchGame() {
+  playSfx("buff");
   const count = parseInt(document.getElementById("cfgCount").value, 10);
   const boss = JSON.parse(JSON.stringify(BOSSES[Math.floor(Math.random()*4)]));
   boss.rounds = 0; boss.soloScaled = false;
@@ -442,6 +503,7 @@ function useFreePath() {
   const p = cur();
   if (p.res < 1 || p.moved || p.freePath || G.over) return;
   p.res--; p.freePath = true;
+  playSfx("buff");
   log("<strong>"+p.name+"</strong> spent 1 Resource Cube for guaranteed pathing!");
   updateAll();
 }
@@ -461,6 +523,7 @@ function moveAction(mode) {
   p.moved = true;
 
   const roll = d6();
+  playSfx("dice");
   const free = p.freePath || roll === 6;
   p.freePath = false;
   log("<strong>"+p.name+"</strong> rolled <strong>"+roll+"</strong>"+(free?" (Free Path!)":"")+".");
@@ -531,6 +594,7 @@ function doAttack() {
   else triggerAnim(document.getElementById("mobBox"), "anim-hit");
 
   const roll = d6();
+  playSfx("hit");
   const total = roll + getAtk(p);
   p.rageBonus = 0;
 
@@ -557,6 +621,7 @@ function doAttack() {
       log("<strong>HIT!</strong> "+p.name+" rolled "+roll+" + "+getAtk(p)+" = <strong>"+total+"</strong> vs Target "+t.target+"+ &rarr; <strong>1 Wound</strong> to "+t.name+"!");
       if (t.hp <= 0) {
         t.hp = 0; p.enemy = null; G.bossDead = true;
+        playSfx("win");
         G.players.filter(function(x){ return x.alive && x.ring === 3; }).forEach(function(f) {
           f.hp = Math.min(10, f.hp + 3);
           if (G.mystPool.length) f.myst = G.mystPool.pop();
@@ -598,6 +663,7 @@ function useClanSkill() {
   const p = cur();
   if (p.res < 1 || p.skillUsed || G.over) return;
   p.res--; p.skillUsed = true;
+  playSfx("buff");
   if (p.race === "Kijin (golem)") {
     p.ignoreTower = true; log("<strong>"+p.name+" (Aegis Guard):</strong> Ignores all Tower DMG this round!");
   } else if (p.race === "Tengu (elf)") {
@@ -620,6 +686,7 @@ function playSabotage() {
   const p = cur();
   const opp = pickOpponent(p);
   if (!p.sabs.length || !opp || p.ring === 5 || opp.ring === 5 || G.over) return;
+  playSfx("hit");
   const card = p.sabs.shift();
   if (card.indexOf("Hook") === 0) { opp.ring = Math.max(1, opp.ring - 1); log("<strong>Hook:</strong> Pulled "+opp.name+" back to "+RINGS[opp.ring]+"!"); }
   else if (card.indexOf("Bolt") === 0) { opp.hp -= 2; log("<strong>Bolt:</strong> Dealt 2 DMG to "+opp.name+"!"); }
@@ -631,6 +698,7 @@ function playSabotage() {
 function useMystical() {
   const p = cur();
   if (p.myst && p.myst.indexOf("Warp") === 0 && !p.warpUsed && p.ring < 4) {
+    playSfx("buff");
     p.warpUsed = true; p.ring++;
     log("<strong>Warp Relic:</strong> Teleported into "+RINGS[p.ring]+"!");
     updateAll();
@@ -640,6 +708,7 @@ function useMystical() {
 function healAction() {
   const p = cur();
   if (p.res < 1 || p.hp >= 10 || p.healedTurn || G.over) return;
+  playSfx("buff");
   p.res--; p.healedTurn = true; p.hp = Math.min(10, p.hp + 3);
   log(p.name+" spent 1 Cube to heal +3 HP."); updateAll();
 }
@@ -647,8 +716,8 @@ function healAction() {
 function upgradeAction(kind) {
   const p = cur();
   if (p.res < 1 || p.ring < 2 || G.over) return;
-  if (kind === "atk" && p.atk < 4) { p.res--; p.atk++; log(p.name+" upgraded Attack to "+p.atk+"!"); }
-  if (kind === "def" && p.def < 3) { p.res--; p.def++; log(p.name+" upgraded Defense to "+p.def+"!"); }
+  if (kind === "atk" && p.atk < 4) { playSfx("buff"); p.res--; p.atk++; log(p.name+" upgraded Attack to "+p.atk+"!"); }
+  if (kind === "def" && p.def < 3) { playSfx("buff"); p.res--; p.def++; log(p.name+" upgraded Defense to "+p.def+"!"); }
   updateAll();
 }
 
@@ -675,6 +744,7 @@ function prepTurn(p) {
 }
 
 function towerPhase() {
+  playSfx("tower");
   log("<strong>=== End of Round "+G.round+": Tower Firing Phase ===</strong>");
   if (!G.bossDead && G.boss.id === "raijin") {
     G.boss.rounds++;
@@ -713,7 +783,12 @@ function checkDeaths() {
   G.players.forEach(function(p){ if (p.alive && p.hp <= 0) { p.hp = 0; p.alive = false; log("<strong>"+p.name+" was eliminated!</strong>"); } });
   const survivors = G.players.filter(function(x){ return x.alive; });
   if (survivors.length === 0) { G.over = true; log("<strong style='color:var(--red);'>NO SURVIVORS!</strong>"); return true; }
-  if (survivors.length === 1) { G.over = true; log("<strong style='color:var(--gold);'>CHAMPION: "+survivors[0].name+" "+survivors[0].race+" WINS!</strong>"); return true; }
+  if (survivors.length === 1) {
+    G.over = true;
+    playSfx("win");
+    log("<strong style='color:var(--gold);'>CHAMPION: "+survivors[0].name+" "+survivors[0].race+" WINS!</strong>");
+    return true;
+  }
   return false;
 }
 
@@ -842,7 +917,8 @@ function updateAll() {
   bm.setAttribute("data-tip", "Warp Relic (1/Game): Teleport 1 Ring inward immediately (up to Ring 4).");
 
   const bHeal = document.getElementById("bHeal");
-  bHeal.disabled = L || p.res < 1 || p.hp >= 10 || p.healedTurn;
+  bHeal.disabled = 
+    L || p.res < 1 || p.hp >= 10 || p.healedTurn;
   bHeal.setAttribute("data-tip", "Spend 1 Resource Cube to restore +3 HP (max 10 HP, once per turn).");
 
   const bWpn = document.getElementById("bWpn");
