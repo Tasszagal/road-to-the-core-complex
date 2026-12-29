@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The Road to the Core — v2.3 Japanese Mythology Edition</title>
+<title>The Road to the Core — v2.3</title>
 <style>
   :root {
     --bg:#0b0f19; --panel:#151d2e; --card:#101624; --border:#2a3752;
@@ -86,9 +86,7 @@
       </select>
     </div>
   </div>
-
   <div id="playerSlots" class="setup-grid" style="margin-top:10px;"></div>
-
   <button type="button" class="gold" style="width:100%; padding:10px; margin-top:10px; font-size:0.9rem;" onclick="launchGame()" data-tip="Assigns Outer Rim Gates (1–8), summons a Ring 3 Kami Boss, and starts Round 1.">
     Roll Starting Gates (1–8) &amp; Start Match
   </button>
@@ -105,8 +103,6 @@
         <circle cx="200" cy="200" r="114" fill="#231629" stroke="#991b1b" stroke-width="2.5" stroke-dasharray="5 4"/>
         <circle cx="200" cy="200" r="76" fill="#1b1640" stroke="#7c3aed" stroke-width="2"/>
         <circle cx="200" cy="200" r="38" fill="#92400e" stroke="#f7c948" stroke-width="2.5"/>
-        <line x1="200" y1="10" x2="200" y2="390" stroke="#334155" stroke-dasharray="3 3"/>
-        <line x1="10" y1="200" x2="390" y2="200" stroke="#334155" stroke-dasharray="3 3"/>
         <text x="200" y="23" fill="#94a3b8" font-size="8.5" text-anchor="middle">RING 1: OUTER RIM (1 DMG)</text>
         <text x="200" y="61" fill="#94a3b8" font-size="8.5" text-anchor="middle">RING 2: THICKET (2 DMG)</text>
         <text x="200" y="99" fill="#fca5a5" font-size="8.5" text-anchor="middle">RING 3: WALL &amp; KAMI BOSSES (4 DMG)</text>
@@ -123,7 +119,6 @@
 
   <div class="panel">
     <div class="roster" id="rosterGrid"></div>
-
     <div class="boss-bar">
       <div class="portrait-lg" id="bossArt"></div>
       <div style="flex:1;">
@@ -185,7 +180,6 @@ const RACES = ["Kijin (golem)","Tengu (elf)","Oni (orc)","Shinobi (shadow)"];
 const TOWER_DMG = [0,1,2,4,7,10];
 const RINGS = ["","Ring 1: Outer Rim","Ring 2: The Thicket","Ring 3: The Wall","Ring 4: The Void","Ring 5: The Core"];
 
-/* Custom Illustrated SVG Portraits for Races, Kami Bosses & Mobs */
 const ART = {
   "Kijin (golem)": '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#1e293b"/><polygon points="32,8 50,20 46,52 18,52 14,20" fill="#64748b" stroke="#cbd5e1" stroke-width="2"/><rect x="21" y="24" width="8" height="4" fill="#38bdf8"/><rect x="35" y="24" width="8" height="4" fill="#38bdf8"/><path d="M22 38h20v6H22z" fill="#334155"/><circle cx="32" cy="14" r="3" fill="#f7c948"/></svg>',
   "Tengu (elf)": '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#064e3b"/><path d="M10 24 Q32 8 54 24 L46 34 Q32 22 18 34 Z" fill="#10b981"/><circle cx="32" cy="34" r="14" fill="#fde68a"/><polygon points="32,33 44,37 32,40" fill="#ef4444"/><circle cx="27" cy="31" r="2.2" fill="#0f172a"/><circle cx="37" cy="31" r="2.2" fill="#0f172a"/><rect x="24" y="16" width="16" height="6" rx="2" fill="#111827"/></svg>',
@@ -239,7 +233,7 @@ const SABOTAGE_TIPS = {
   Bolt: "Bolt: Deal 4 flat damage (ignores Defense) to target rival.",
   Grease: "Grease: Push target rival 1 Ring outward along connected paths.",
   Jammer: "Jammer: Disable target rival's Racial Passive and Skills until next turn.",
-  Flare: "Flare: Spawn a Monoban (sentinel) directly onto target rival."
+  Flare: "Flare: Spawn Monoban (sentinel) directly onto target rival."
 };
 
 const MYSTICAL_TIPS = {
@@ -351,7 +345,7 @@ function launchGame() {
   document.getElementById("gameView").style.display = "grid";
   document.getElementById("logBox").innerHTML = "";
   renderTokens();
-  log("<strong>Match Started ("+(mode==="fast"?"Fast-Play":"Standard v2.3")+")!</strong> Kami Boss: <strong>"+boss.name+"</strong>!");
+  log("<strong>Match Started ("+(mode==="fast"?"Fast-Play":"Standard v2.3")+")!</strong> Boss: <strong>"+boss.name+"</strong>!");
   updateAll();
   if (cur().isBot) setTimeout(runBotTurn, 600);
 }
@@ -372,7 +366,7 @@ function renderTokens() {
 
 function getAtk(p) {
   const step = G.mode === "fast" ? 2 : 1;
-  let a = 3 + (p.atkTier * step);
+  let a = 3 + ((p.atkTier || 0) * step);
   if (p.berserk) a += 4;
   if (p.myst === "Scythe") a += 2;
   if (p.myst === "Decree" && p.ring === 5) a += 1;
@@ -381,7 +375,7 @@ function getAtk(p) {
 
 function getDef(p) {
   const step = G.mode === "fast" ? 2 : 1;
-  let d = p.arm * step;
+  let d = (p.defTier || 0) * step;
   if (p.myst === "Cloak") d += 2;
   if (p.myst === "Decree" && p.ring === 5) d += 1;
   if (p.race === "Kijin (golem)" && p.s3Used && p.ring >= 4 && !p.jammed) d += 2;
@@ -736,8 +730,8 @@ function towerPhase() {
   G.players.filter(function(x){ return x.alive; }).forEach(function(pl) {
     if (pl.ring === 3 && G.bossDead) return;
     let dmg = TOWER_DMG[pl.ring] + pl.extraTower;
-    const armRed = Math.min(4, pl.arm * (G.mode === "fast" ? 2 : 1));
-    if (pl.ring <= 4) dmg = Math.max(1, dmg - armRed);
+    const defRed = Math.min(4, (pl.defTier || 0) * (G.mode === "fast" ? 2 : 1));
+    if (pl.ring <= 4) dmg = Math.max(1, dmg - defRed);
     if (pl.myst === "Aegis") dmg = pl.ring === 5 ? 7 : Math.max(0, dmg - 3);
     if (pl.race === "Kijin (golem)" && !pl.jammed) {
       dmg = Math.max(1, dmg - 1);
@@ -916,7 +910,7 @@ function updateAll() {
   const cap = G.mode === "fast" ? 3 : 6;
   const gainStep = G.mode === "fast" ? 2 : 1;
   const wCost = p.atkTier >= 3 ? 2 : 1;
-  const aCost = p.arm >= 3 ? 2 : 1;
+  const aCost = p.defTier >= 3 ? 2 : 1;
 
   const bHeal = document.getElementById("bHeal");
   bHeal.disabled = L || p.res < 1 || p.hp >= 30 || p.healedTurn;
@@ -934,7 +928,7 @@ function updateAll() {
   bArm.setAttribute("data-tip", p.ring < 2
     ? "Advance to Ring 2 or deeper to access Upgrade Camps for +Defense."
     : "Spend " + aCost + " Resource(s) to permanently gain +" + gainStep + " Defense (Tier +" + p.defTier + "/+" + cap + ").");
-  bArm.disabled = L || p.ring < 2 || p.arm >= cap || p.res < aCost;
+  bArm.disabled = L || p.ring < 2 || p.defTier >= cap || p.res < aCost;
 
   const bEnd = document.getElementById("bEnd");
   bEnd.disabled = L || !p.moved || !!p.enemy;
@@ -949,3 +943,4 @@ function updateAll() {
 </script>
 </body>
 </html>
+
