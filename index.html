@@ -25,7 +25,6 @@
   .p-box.active { border-color:var(--gold); box-shadow:0 0 8px rgba(247,201,72,0.25); }
   .p-box.dead { opacity:0.45; }
 
-  /* Sprite Sheet Portrait Frames (2x2 Grid Auto-Crop) */
   .portrait { width:48px; height:48px; border-radius:8px; border:1px solid #475569; background-color:#090d16; background-size:200% 200%; background-repeat:no-repeat; flex-shrink:0; }
   .portrait-lg { width:60px; height:60px; border-radius:8px; border:1px solid #64748b; background-color:#090d16; background-size:200% 200%; background-repeat:no-repeat; flex-shrink:0; }
   .sp-tl { background-position:0% 0%; }
@@ -80,13 +79,13 @@
   <h1>The Road to the Core</h1>
   <button type="button" class="gold" onclick="toggleRules(true)" data-tip="Open the 1-Page Tabletop Rulebook">Rules &amp; Guide</button>
 </div>
-<div class="sub">1-Page Tabletop Edition &bull; 10 HP &bull; 1d6 + ATK vs. Target # &bull; Solo Boss Scaling</div>
+<div class="sub">1-Page Tabletop Edition &bull; 10 HP &bull; 1d6 + ATK vs. Target # &bull; Even Players (2, 4, 6, 8)</div>
 
 <div id="rulesModal" class="modal-bg" onclick="if(event.target===this)toggleRules(false)">
   <div class="modal-card">
     <div style="display:flex; justify-content:space-between; align-items:center;">
       <h2>The Road to the Core — 1-Page Tabletop Rules</h2>
-      <button type="button" class="red" onclick="toggleRules(false)">Close</button>
+      <button type="button" class="red" onclick="toggleRules(false)" data-tip="Return to the game">Close</button>
     </div>
     <p><strong>Goal:</strong> Advance inward across 5 concentric rings and be the last warrior standing inside <strong>Ring 5 (The Core)</strong>.</p>
     <h3>1. Turn Sequence (3 Simple Steps)</h3>
@@ -110,35 +109,33 @@
       <li><strong>Oni (orc):</strong> <em>Passive:</em> +1 extra Resource on Harder Routes. <em>Spend 1 Cube:</em> +3 Attack for your next strike.</li>
       <li><strong>Shinobi (shadow):</strong> <em>Passive:</em> Take 0 Fail DMG on a 4+ roll. <em>Spend 1 Cube:</em> Bypass a Guardian without fighting or steal 1 Resource.</li>
     </ul>
-    <h3>3. Kami Bosses &amp; The Core</h3>
+    <h3>3. Ring 3 Bosses &amp; The Core</h3>
     <ul>
-      <li><strong>Ring 3 Kami Boss:</strong> Any players in Ring 3 may strike the Boss (<code>1d6 + ATK vs. Target # = 1 Wound</code>). If only <strong>1 player</strong> is in Ring 3, the Boss scales down to <strong>half HP</strong>!</li>
+      <li><strong>Ring 3 Bosses:</strong> <em>Raijin (beast)</em>, <em>Kagutsuchi (dragon)</em>, <em>Susanoo (hydra)</em>, and <em>Kyojin (colossus)</em>. Any players in Ring 3 may strike the Boss (<code>1d6 + ATK vs. Target # = 1 Wound</code>). If only <strong>1 player</strong> is in Ring 3, the Boss scales down to <strong>half HP</strong>!</li>
       <li><strong>The Core (Ring 5):</strong> Max <strong>2 players</strong> may enter. Once the 1st enters, a <strong>3-round countdown</strong> starts—if no 2nd player enters in time, The Core collapses and nobody wins.</li>
     </ul>
   </div>
 </div>
 
 <div id="setupView" class="panel" style="max-width:700px; width:100%;">
-  <h2 style="margin-top:0; color:var(--gold); font-size:1.1rem;">Match Setup (2–8 Players)</h2>
+  <h2 style="margin-top:0; color:var(--gold); font-size:1.1rem;">Match Setup (Even Players: 2, 4, 6, 8)</h2>
   <div class="setup-grid">
-    <div data-tip="Choose 2 to 8 players. Slots 3–8 default to AI Bots.">
+    <div data-tip="Choose an even number of players (2, 4, 6, or 8). Slots 3–8 default to AI Bots.">
       <label style="font-size:0.78rem; color:var(--muted);">Player Count</label><br>
       <select id="cfgCount" style="width:100%; margin-top:4px;" onchange="renderSetupSlots()">
-        <option value="4" selected>4 Players (Standard)</option>
         <option value="2">2 Players (1v1 Duel)</option>
-        <option value="5">5 Players</option>
-        <option value="6">6 Players</option>
-        <option value="7">7 Players</option>
+        <option value="4" selected>4 Players (Standard)</option>
+        <option value="6">6 Players (3v3 Arena)</option>
         <option value="8">8 Players (Full Arena)</option>
       </select>
     </div>
-    <div data-tip="Each player starts with 10 HP, 1 Attack, 0 Defense, and 2 Resource Cubes.">
+    <div data-tip="Each player starts with 10 HP, +1 Attack, 0 Defense, and 2 Resource Cubes.">
       <label style="font-size:0.78rem; color:var(--muted);">Ruleset</label><br>
-      <div style="margin-top:8px; color:var(--cyan); font-weight:700; font-size:0.82rem;">1-Page Tabletop Edition (v3.0)</div>
+      <div style="margin-top:8px; color:var(--cyan); font-weight:700; font-size:0.82rem;">1-Page Tabletop Edition (v3.1)</div>
     </div>
   </div>
   <div id="playerSlots" class="setup-grid" style="margin-top:10px;"></div>
-  <button type="button" class="gold" style="width:100%; padding:10px; margin-top:10px; font-size:0.9rem;" onclick="launchGame()">
+  <button type="button" class="gold" style="width:100%; padding:10px; margin-top:10px; font-size:0.9rem;" onclick="launchGame()" data-tip="Assigns Outer Rim Gates (1–8), summons a Ring 3 Boss, and begins Round 1.">
     Roll Starting Gates (1–8) &amp; Start Match
   </button>
 </div>
@@ -170,7 +167,7 @@
       <div class="portrait-lg" id="bossArt"></div>
       <div style="flex:1;">
         <div style="display:flex; justify-content:space-between;">
-          <strong id="bossName" style="color:#fca5a5;">Kami Boss</strong>
+          <strong id="bossName" style="color:#fca5a5;">Boss</strong>
           <span id="bossHp" style="color:var(--gold); font-weight:700;">6 / 6 HP</span>
         </div>
         <div id="bossDesc" style="font-size:0.73rem; color:var(--muted); margin-top:2px;"></div>
@@ -224,7 +221,6 @@ const RACES = ["Kijin (golem)","Tengu (elf)","Oni (orc)","Shinobi (shadow)"];
 const TOWER_DMG = [0,1,2,3,4,5];
 const RINGS = ["","Ring 1: Outer Rim","Ring 2: The Thicket","Ring 3: The Wall","Ring 4: The Void","Ring 5: The Core"];
 
-/* Sprite Sheet Map: { sheet: filename, quad: sp-tl | sp-tr | sp-bl | sp-br } */
 const SPRITES = {
   "Kijin (golem)":    { sheet:"clans.png",  quad:"sp-tl" },
   "Tengu (elf)":      { sheet:"clans.png",  quad:"sp-tr" },
@@ -233,7 +229,7 @@ const SPRITES = {
   raijin:             { sheet:"bosses.png", quad:"sp-tl" },
   kagutsuchi:         { sheet:"bosses.png", quad:"sp-tr" },
   susanoo:            { sheet:"bosses.png", quad:"sp-bl" },
-  oyamatsumi:         { sheet:"bosses.png", quad:"sp-br" },
+  kyojin:             { sheet:"bosses.png", quad:"sp-br" },
   mob1:               { sheet:"mobs.png",   quad:"sp-tl" },
   mob2:               { sheet:"mobs.png",   quad:"sp-tr" },
   mob3:               { sheet:"mobs.png",   quad:"sp-bl" },
@@ -270,11 +266,18 @@ const CLAN_INFO = {
   }
 };
 
+const SABOTAGE_TIPS = {
+  "Hook (-1 Ring)": "Hook: Pull a rival 1 Ring outward away from The Core.",
+  "Bolt (2 DMG)": "Bolt: Deal 2 direct damage to a rival.",
+  "Smoke (+2 Tower DMG)": "Smoke: Active Ring Towers deal +2 bonus damage to a rival this round.",
+  "Flare (Spawn Sentinel)": "Flare: Spawn a Monoban (sentinel) directly onto a rival."
+};
+
 const BOSSES = [
   { id:"raijin", name:"Raijin (beast) — SE", hp:6, maxHp:6, target:6, dmg:2, desc:"Deals 2 lightning DMG to all Ring 3 players every 3rd round." },
   { id:"kagutsuchi", name:"Kagutsuchi (dragon) — NW", hp:6, maxHp:6, target:6, dmg:3, desc:"Attacks lowest-HP fighter in Ring 3 for 3 fire DMG on failed rolls." },
   { id:"susanoo", name:"Susanoo (hydra) — SW", hp:8, maxHp:8, target:5, dmg:2, desc:"Deals 2 storm DMG to Ring 3 fighters on failed rolls." },
-  { id:"oyamatsumi", name:"Oyamatsumi (golem) — NE", hp:8, maxHp:8, target:7, dmg:2, desc:"Reflects 1 DMG to attackers with +0 Attack." }
+  { id:"kyojin", name:"Kyojin (colossus) — NE", hp:8, maxHp:8, target:7, dmg:2, desc:"Towering stone giant split with glowing amber fissures; reflects 1 DMG to +0 Attack." }
 ];
 
 const MOBS = {
@@ -315,7 +318,7 @@ function renderSetupSlots() {
       opts += '<option value="'+RACES[ri]+'" '+(ri===i%4?'selected':'')+'>'+RACES[ri]+'</option>';
     }
     box.innerHTML +=
-      '<div class="slot-box">' +
+      '<div class="slot-box" data-tip="Choose Clan and Human/AI control for Player '+(i+1)+'.">' +
       '<div class="portrait '+sp.quad+'" id="slotArt_'+i+'" style="background-image:url(\''+sp.sheet+'\');"></div>' +
       '<div style="flex:1;">' +
       '<strong style="color:'+COLORS[i]+'; font-size:0.82rem;">Player '+(i+1)+'</strong>' +
@@ -365,7 +368,7 @@ function launchGame() {
   document.getElementById("gameView").style.display = "grid";
   document.getElementById("logBox").innerHTML = "";
   renderTokens();
-  log("<strong>Tabletop Match Started!</strong> Boss: <strong>"+boss.name+"</strong> ("+boss.hp+" HP, Target "+boss.target+"+).");
+  log("<strong>Tabletop Match Started ("+count+" Players)!</strong> Boss: <strong>"+boss.name+"</strong> ("+boss.hp+" HP, Target "+boss.target+"+).");
   updateAll();
   if (cur().isBot) setTimeout(runBotTurn, 600);
 }
@@ -445,7 +448,7 @@ function moveAction(mode) {
         log("<strong>SOLO BOSS SCALING!</strong> Only 1 player in Ring 3 — "+G.boss.name+" scales to <strong>"+G.boss.hp+" HP</strong>!");
       }
       p.enemy = G.boss;
-      log("<strong>KAMI BOSS FIGHT!</strong> "+p.name+" engages <strong>"+G.boss.name+"</strong>!");
+      log("<strong>BOSS FIGHT!</strong> "+p.name+" engages <strong>"+G.boss.name+"</strong>!");
       updateAll(); return;
     } else {
       p.ring = 4; log(p.name+" enters <strong>Ring 4: The Void</strong>!");
@@ -509,8 +512,8 @@ function doAttack() {
   }
 
   if (t === G.boss) {
-    if (G.boss.id === "oyamatsumi" && p.atk === 1) {
-      p.hp -= 1; log("<strong>Oyamatsumi Reflect:</strong> "+p.name+" took 1 DMG (+0 bonus ATK)!");
+    if (G.boss.id === "kyojin" && p.atk === 1) {
+      p.hp -= 1; log("<strong>Kyojin Reflect:</strong> "+p.name+" took 1 DMG (+0 bonus ATK)!");
     }
     if (total >= t.target) {
       t.hp -= 1;
@@ -521,7 +524,7 @@ function doAttack() {
           f.hp = Math.min(10, f.hp + 3);
           if (G.mystPool.length) f.myst = G.mystPool.pop();
         });
-        log("<strong>"+G.boss.name+" DEFEATED!</strong> Ring 4 unlocked, +3 HP &amp; Kami Relic!");
+        log("<strong>"+G.boss.name+" DEFEATED!</strong> Ring 4 unlocked, +3 HP &amp; Relic!");
       }
     } else {
       const taken = Math.max(1, t.dmg - getDef(p));
@@ -742,19 +745,41 @@ function updateAll() {
     document.getElementById("mobTrait").textContent = p.enemy.trait;
   } else mb.style.display = "none";
 
-  document.getElementById("bFarm").disabled = L || p.moved || !!p.enemy || p.ring === 5;
-  document.getElementById("bNorm").disabled = L || p.moved || !!p.enemy;
-  document.getElementById("bHard").disabled = L || p.moved || !!p.enemy || p.ring >= 4;
+  const bFarm = document.getElementById("bFarm");
+  bFarm.disabled = L || p.moved || !!p.enemy || p.ring === 5;
+  bFarm.setAttribute("data-tip", p.ring === 5
+    ? "Cannot farm inside The Core."
+    : "Stay in " + RINGS[p.ring] + " to fight a Guardian and earn +1 Resource Cube.");
+
+  const bNorm = document.getElementById("bNorm");
+  bNorm.disabled = L || p.moved || !!p.enemy;
+  bNorm.setAttribute("data-tip", p.ring === 3 && !G.bossDead
+    ? "Engage the Ring 3 Boss (automatically halves Boss HP if you are alone in Ring 3)."
+    : "Roll 1d6 to advance 1 Ring inward (3+ in Rings 1–2, 4+ into The Core).");
+
+  const bHard = document.getElementById("bHard");
+  bHard.disabled = L || p.moved || !!p.enemy || p.ring >= 4;
+  bHard.setAttribute("data-tip", p.ring >= 4
+    ? "Harder Routes are only available in Rings 1–3."
+    : "Take a risky shortcut inward: Guardian Target # increases by +1, but awards +2 Resource Cubes.");
 
   const bf = document.getElementById("bFocus");
   bf.disabled = L || p.res < 1 || p.moved || p.freePath;
   bf.textContent = p.freePath ? "Free Path Primed ✓" : "Spend 1 Cube: Free Path";
+  bf.setAttribute("data-tip", p.freePath
+    ? "Free Path is active! Your next Advance guarantees inward movement."
+    : "Spend 1 Resource Cube BEFORE moving to guarantee advancing inward without needing a high roll.");
 
   const br = document.getElementById("bReroll");
   br.style.display = p.race === "Tengu (elf)" ? "inline-block" : "none";
   br.disabled = L || p.rerolled || !p.moved;
+  br.setAttribute("data-tip", "Tengu (elf) Agile Passive: Reroll your movement die once per turn for free.");
 
-  document.getElementById("bAtk").disabled = L || !p.enemy;
+  const bAtk = document.getElementById("bAtk");
+  bAtk.disabled = L || !p.enemy;
+  bAtk.setAttribute("data-tip", p.enemy
+    ? "Roll 1d6 + " + getAtk(p) + " ATK against " + p.enemy.name + " (Target " + p.enemy.target + "+)."
+    : "Choose a movement action first to encounter a Guardian, Boss, or Core rival.");
 
   const ci = CLAN_INFO[p.race];
   const bs = document.getElementById("bSkill");
@@ -764,17 +789,45 @@ function updateAll() {
 
   const bsab = document.getElementById("bSab");
   bsab.disabled = L || !p.sabs.length || p.ring === 5;
-  bsab.textContent = p.sabs.length ? ("Play " + p.sabs[0].split(" ")[0]) : "Play Sabotage";
+  const heldSab = p.sabs.length ? p.sabs[0] : "";
+  if (heldSab) {
+    bsab.textContent = "Play " + heldSab.split(" ")[0];
+    bsab.setAttribute("data-tip", (SABOTAGE_TIPS[heldSab] || heldSab) + " (Disabled in Ring 5).");
+  } else {
+    bsab.textContent = "Play Sabotage";
+    bsab.setAttribute("data-tip", "No Sabotage card held. Roll a natural 6 when defeating a Guardian to draw one.");
+  }
 
   const bm = document.getElementById("bMyst");
   bm.style.display = (p.myst && p.myst.indexOf("Warp") === 0 && !p.warpUsed) ? "inline-block" : "none";
   bm.disabled = L || p.ring >= 4;
+  bm.setAttribute("data-tip", "Warp Relic (1/Game): Teleport 1 Ring inward immediately (up to Ring 4).");
 
-  document.getElementById("bHeal").disabled = L || p.res < 1 || p.hp >= 10 || p.healedTurn;
-  document.getElementById("bWpn").disabled = L || p.ring < 2 || p.atk >= 4 || p.res < 1;
-  document.getElementById("bArm").disabled = L || p.ring < 2 || p.def >= 3 || p.res < 1;
-  document.getElementById("bEnd").disabled = L || !p.moved || !!p.enemy;
-  document.getElementById("bNew").style.display = G.over ? "inline-block" : "none";
+  const bHeal = document.getElementById("bHeal");
+  bHeal.disabled = L || p.res < 1 || p.hp >= 10 || p.healedTurn;
+  bHeal.setAttribute("data-tip", "Spend 1 Resource Cube to restore +3 HP (max 10 HP, once per turn).");
+
+  const bWpn = document.getElementById("bWpn");
+  bWpn.disabled = L || p.ring < 2 || p.atk >= 4 || p.res < 1;
+  bWpn.setAttribute("data-tip", p.ring < 2
+    ? "Advance to Ring 2 or deeper to access Upgrade Camps for +1 Attack."
+    : "Spend 1 Resource Cube to permanently gain +1 Attack (Current: +" + p.atk + " / +4 max).");
+
+  const bArm = document.getElementById("bArm");
+  bArm.disabled = L || p.ring < 2 || p.def >= 3 || p.res < 1;
+  bArm.setAttribute("data-tip", p.ring < 2
+    ? "Advance to Ring 2 or deeper to access Upgrade Camps for +1 Defense."
+    : "Spend 1 Resource Cube to permanently gain +1 Defense (Current: " + p.def + " / 3 max).");
+
+  const bEnd = document.getElementById("bEnd");
+  bEnd.disabled = L || !p.moved || !!p.enemy;
+  bEnd.setAttribute("data-tip", !p.moved
+    ? "Choose a movement action first before ending your turn."
+    : (p.enemy ? "Engage and resolve your active target before ending your turn." : "Finish your turn and pass to the next player."));
+
+  const bNew = document.getElementById("bNew");
+  bNew.style.display = G.over ? "inline-block" : "none";
+  bNew.setAttribute("data-tip", "Return to Match Setup to start a new game.");
 }
 </script>
 </body>
