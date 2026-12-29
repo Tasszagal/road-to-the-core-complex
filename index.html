@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The Road to the Core — v2.0</title>
+<title>The Road to the Core — v2.2 Japanese Mythology Edition</title>
 <style>
   :root {
     --bg:#0b0f19; --panel:#151d2e; --card:#101624; --border:#2a3752;
@@ -60,7 +60,7 @@
 <body>
 
 <h1>The Road to the Core</h1>
-<div class="sub">Rules &amp; Mechanics v2.0 &bull; Standard &amp; Fast-Play Modes &bull; 2–8 Players &bull; Hover Any Button or Card for Details</div>
+<div class="sub">v2.2 Balanced Edition &bull; Kijin, Tengu, Oni &amp; Shinobi &bull; 4 Kami Bosses &bull; Hover Any Button for Details</div>
 
 <div id="setupView" class="panel" style="max-width:680px; width:100%;">
   <h2 style="margin-top:0; color:var(--gold); font-size:1.1rem;">Match Setup (2–8 Players)</h2>
@@ -69,7 +69,7 @@
       <label style="font-size:0.78rem; color:var(--muted);">Game Mode</label><br>
       <select id="cfgMode" style="width:100%; margin-top:4px;">
         <option value="fast">Streamlined Fast-Play (+3 Cap, +2/Tier, 1 Focus Token)</option>
-        <option value="standard">Standard Mode v2.0 (+6 Cap, 2d6 Doubles Free Move)</option>
+        <option value="standard">Standard Mode v2.2 (+6 Cap, 2d6 Doubles Free Move)</option>
       </select>
     </div>
     <div data-tip="Choose 2 to 8 players. Slots 3–8 default to AI Bots.">
@@ -89,34 +89,34 @@
     <div class="slot-box" data-tip="Configure Player 1.">
       <strong style="color:#f7c948; font-size:0.82rem;">Player 1</strong>
       <div style="display:flex; gap:5px; margin-top:5px;">
-        <select id="race_0" style="flex:1;"><option value="Golems" selected>Golems</option><option value="Elves">Elves</option><option value="Orcs">Orcs</option><option value="Shadows">Shadows</option></select>
+        <select id="race_0" style="flex:1;"><option value="Kijin" selected>Kijin</option><option value="Tengu">Tengu</option><option value="Oni">Oni</option><option value="Shinobi">Shinobi</option></select>
         <select id="ctrl_0"><option value="human" selected>Human</option><option value="bot">AI Bot</option></select>
       </div>
     </div>
     <div class="slot-box" data-tip="Configure Player 2.">
       <strong style="color:#38bdf8; font-size:0.82rem;">Player 2</strong>
       <div style="display:flex; gap:5px; margin-top:5px;">
-        <select id="race_1" style="flex:1;"><option value="Golems">Golems</option><option value="Elves" selected>Elves</option><option value="Orcs">Orcs</option><option value="Shadows">Shadows</option></select>
+        <select id="race_1" style="flex:1;"><option value="Kijin">Kijin</option><option value="Tengu" selected>Tengu</option><option value="Oni">Oni</option><option value="Shinobi">Shinobi</option></select>
         <select id="ctrl_1"><option value="human" selected>Human</option><option value="bot">AI Bot</option></select>
       </div>
     </div>
     <div class="slot-box" data-tip="Configure Player 3.">
       <strong style="color:#22c55e; font-size:0.82rem;">Player 3</strong>
       <div style="display:flex; gap:5px; margin-top:5px;">
-        <select id="race_2" style="flex:1;"><option value="Golems">Golems</option><option value="Elves">Elves</option><option value="Orcs" selected>Orcs</option><option value="Shadows">Shadows</option></select>
+        <select id="race_2" style="flex:1;"><option value="Kijin">Kijin</option><option value="Tengu">Tengu</option><option value="Oni" selected>Oni</option><option value="Shinobi">Shinobi</option></select>
         <select id="ctrl_2"><option value="human">Human</option><option value="bot" selected>AI Bot</option></select>
       </div>
     </div>
     <div class="slot-box" data-tip="Configure Player 4.">
       <strong style="color:#f43f5e; font-size:0.82rem;">Player 4</strong>
       <div style="display:flex; gap:5px; margin-top:5px;">
-        <select id="race_3" style="flex:1;"><option value="Golems">Golems</option><option value="Elves">Elves</option><option value="Orcs">Orcs</option><option value="Shadows" selected>Shadows</option></select>
+        <select id="race_3" style="flex:1;"><option value="Kijin">Kijin</option><option value="Tengu">Tengu</option><option value="Oni">Oni</option><option value="Shinobi" selected>Shinobi</option></select>
         <select id="ctrl_3"><option value="human">Human</option><option value="bot" selected>AI Bot</option></select>
       </div>
     </div>
   </div>
 
-  <button type="button" class="gold" style="width:100%; padding:10px; margin-top:10px; font-size:0.9rem;" onclick="launchGame()" data-tip="Assigns Outer Rim Gates (1–8), selects a Ring 3 Quadrant Boss, and starts Round 1.">
+  <button type="button" class="gold" style="width:100%; padding:10px; margin-top:10px; font-size:0.9rem;" onclick="launchGame()" data-tip="Assigns Outer Rim Gates (1–8), summons a Ring 3 Kami Boss, and starts Round 1.">
     Roll Starting Gates (1–8) &amp; Start Match
   </button>
 </div>
@@ -136,7 +136,7 @@
         <line x1="10" y1="200" x2="390" y2="200" stroke="#334155" stroke-dasharray="3 3"/>
         <text x="200" y="23" fill="#94a3b8" font-size="8.5" text-anchor="middle">RING 1: OUTER RIM (1 DMG)</text>
         <text x="200" y="61" fill="#94a3b8" font-size="8.5" text-anchor="middle">RING 2: THICKET (2 DMG)</text>
-        <text x="200" y="99" fill="#fca5a5" font-size="8.5" text-anchor="middle">RING 3: WALL &amp; BOSSES (4 DMG)</text>
+        <text x="200" y="99" fill="#fca5a5" font-size="8.5" text-anchor="middle">RING 3: WALL &amp; KAMI BOSSES (4 DMG)</text>
         <text x="200" y="137" fill="#c4b5fd" font-size="8.5" text-anchor="middle">RING 4: THE VOID (7 DMG)</text>
         <text x="200" y="203" fill="#fff" font-size="9" font-weight="bold" text-anchor="middle">THE CORE (10)</text>
       </svg>
@@ -153,7 +153,7 @@
 
     <div class="boss-bar">
       <div style="display:flex; justify-content:space-between;">
-        <strong id="bossName" style="color:#fca5a5;">Quadrant Boss</strong>
+        <strong id="bossName" style="color:#fca5a5;">Kami Boss</strong>
         <span id="bossHp" style="color:var(--gold); font-weight:700;">48 / 48 HP</span>
       </div>
       <div id="bossDesc" style="font-size:0.73rem; color:var(--muted); margin-top:2px;"></div>
@@ -202,34 +202,34 @@
 
 <script>
 const COLORS = ["#f7c948","#38bdf8","#22c55e","#f43f5e","#c084fc","#fb923c","#2dd4bf","#a3e635"];
-const RACES = ["Golems","Elves","Orcs","Shadows"];
+const RACES = ["Kijin","Tengu","Oni","Shinobi"];
 const TOWER_DMG = [0,1,2,4,7,10];
 const RINGS = ["","Ring 1: Outer Rim","Ring 2: The Thicket","Ring 3: The Wall","Ring 4: The Void","Ring 5: The Core"];
 
 const RACE_PASSIVES = {
-  Golems: "Tower Resistance: Take -1 DMG from all Towers (min 1).",
-  Elves: "Agile: Reroll your movement die once per turn.",
-  Orcs: "Battle Lust: Draw +1 extra Resource after Harder Route fights.",
-  Shadows: "Stealth: Mobs only counter-attack you on a 4+ roll (1d6)."
+  Kijin: "Tower Resistance: Take -1 DMG from all Towers (min 1).",
+  Tengu: "Agile: Reroll your movement die once per turn.",
+  Oni: "Battle Lust: Draw +1 extra Resource after Harder Route fights.",
+  Shinobi: "Stealth: Mobs only counter-attack you on a 4+ roll (1d6)."
 };
 
 const RACE_TIPS = {
-  Golems: {
+  Kijin: {
     s1: ["Bulwark (1 Res)", "Bulwark: Halve all Tower damage taken at the end of this round."],
-    s2: ["Seismic Slam (2 CD)", "Seismic Slam: Deal +2 bonus damage to your active target."],
-    s3: ["Core Link (1/Game)", "Core Link: Activate inside Ring 5 for +2 permanent Defense."]
+    s2: ["Seismic Slam (2 CD)", "Seismic Slam: Deal +3 bonus damage to your active target (rebalanced)."],
+    s3: ["Core Link (1/Game)", "Core Link: Activate in Ring 4 or Ring 5 for +2 permanent Defense (rebalanced)."]
   },
-  Elves: {
+  Tengu: {
     s1: ["Wind Walk (1 Res)", "Wind Walk: Surge +1 Ring inward immediately (blocked if Snared)."],
     s2: ["Eagle Eye (2 CD)", "Eagle Eye: Strike a Mob from range with 0 counter-attack damage."],
-    s3: ["Nature's Grace (1/Game)", "Nature's Grace: Immediately restore +15 HP in Rings 1–4."]
+    s3: ["Nature's Grace (1/Game)", "Nature's Grace: Immediately restore +12 HP in Rings 1–4 (rebalanced)."]
   },
-  Orcs: {
+  Oni: {
     s1: ["Charge (1 Res)", "Charge: Rush +1 Ring inward toward the nearest enemy (blocked if Snared)."],
     s2: ["Berserk (2 CD)", "Berserk: Gain +4 Attack this turn at the cost of 2 self-damage."],
     s3: ["Thrill of Hunt (1/Game)", "Thrill of the Hunt: Steal up to 2 Resources from a rival in your Ring."]
   },
-  Shadows: {
+  Shinobi: {
     s1: ["Phase Shift (1 Res)", "Phase Shift: Use BEFORE Advancing to guarantee free pathing and skip Mob combat."],
     s2: ["Backstab (2 CD)", "Backstab: Strike your active target for +3 bonus damage."],
     s3: ["Shadow Sabotage (1/Game)", "Shadow Sabotage: Redirect your Ring 1–4 Tower damage onto a rival in your Ring."]
@@ -250,7 +250,7 @@ const SABOTAGE_TIPS = {
 const MYSTICAL_TIPS = {
   Aegis: "Aegis: -3 Tower DMG in Rings 1–4 (min 0); take 7 Tower DMG in Ring 5.",
   Hourglass: "Hourglass: Spend 1 Resource to reroll movement die once per round.",
-  Scythe: "Scythe: +2 Attack; steal 2 Resources vs players (or +1 Resource vs Boss).",
+  Scythe: "Scythe: +2 Attack; steal 2 Resources vs players (or +1 Resource vs Kami Boss).",
   Eye: "Eye: Carry up to 2 Sabotage Cards at once; draw 1 Sabotage on claim.",
   Cloak: "Cloak: +2 Defense; immune to enemy Sabotage cards in Rings 1–4.",
   Totem: "Totem: Heal 2 HP each time you damage a Boss or player (max 4 HP/rd).",
@@ -259,10 +259,10 @@ const MYSTICAL_TIPS = {
 };
 
 const BOSSES = [
-  { id:"beast", name:"Beast (SE Quadrant)", hp:48, maxHp:48, dmg:8, desc:"Cleave Juggernaut: Every 3rd round deals 6 DMG to BOTH players." },
-  { id:"dragon", name:"Dragon (NW Quadrant)", hp:44, maxHp:44, dmg:9, desc:"Critical Apex: Attacks lowest-HP player & applies Burn (+2 DMG)." },
-  { id:"hydra", name:"Hydra (SW Quadrant)", hp:52, maxHp:52, dmg:8, desc:"Multi-Headed Terror: Splits 2 separate 4-DMG attacks across players." },
-  { id:"golem", name:"Golem Colossus (NE Quadrant)", hp:56, maxHp:56, dmg:10, desc:"Armored Titan: Reflects 2 DMG to +0 Attack; -1 DMG from basic hits." }
+  { id:"raijin", name:"Raijin, God of Thunder (SE)", hp:48, maxHp:48, dmg:8, desc:"Thunder Cleave: Every 3rd round deals 6 lightning DMG to BOTH players." },
+  { id:"kagutsuchi", name:"Kagutsuchi, God of Fire (NW)", hp:44, maxHp:44, dmg:9, desc:"Inferno Apex: Attacks lowest-HP player & applies Burn (+2 fire DMG)." },
+  { id:"susanoo", name:"Susanoo, God of Storms (SW)", hp:52, maxHp:52, dmg:8, desc:"Twin Tempest: Splits 2 separate 4-DMG storm strikes across players." },
+  { id:"oyamatsumi", name:"Oyamatsumi, God of Mountains (NE)", hp:56, maxHp:56, dmg:10, desc:"Mountain Titan: Reflects 2 DMG to +0 Attack; -1 DMG from basic hits." }
 ];
 
 const MOBS = {
@@ -346,7 +346,7 @@ function launchGame() {
   document.getElementById("gameView").style.display = "grid";
   document.getElementById("logBox").innerHTML = "";
   renderTokens();
-  log("<strong>Match Started ("+(mode==="fast"?"Fast-Play":"Standard v2.0")+")!</strong> Boss: <strong>"+boss.name+"</strong>!");
+  log("<strong>Match Started ("+(mode==="fast"?"Fast-Play":"Standard v2.2")+")!</strong> Kami Boss: <strong>"+boss.name+"</strong>!");
   updateAll();
   if (cur().isBot) setTimeout(runBotTurn, 600);
 }
@@ -379,7 +379,7 @@ function getDef(p) {
   let d = p.arm * step;
   if (p.myst === "Cloak") d += 2;
   if (p.myst === "Decree" && p.ring === 5) d += 1;
-  if (p.race === "Golems" && p.ring === 5 && !p.jammed) d += 2;
+  if (p.race === "Kijin" && p.s3Used && p.ring >= 4 && !p.jammed) d += 2;
   return d;
 }
 
@@ -400,9 +400,9 @@ function useFocus() {
 
 function rerollMove() {
   const p = cur();
-  const canReroll = (p.race === "Elves" && !p.jammed) || (p.myst === "Hourglass" && p.res >= 1);
+  const canReroll = (p.race === "Tengu" && !p.jammed) || (p.myst === "Hourglass" && p.res >= 1);
   if (!canReroll || p.rerolled || !p.moved || G.over) return;
-  if (p.race !== "Elves" && p.myst === "Hourglass") p.res--;
+  if (p.race !== "Tengu" && p.myst === "Hourglass") p.res--;
   p.rerolled = true; p.enemy = null; p.moved = false;
   log("<strong>"+p.name+"</strong> rerolls movement!");
   moveAction(p.lastMode);
@@ -434,7 +434,7 @@ function moveAction(mode) {
         log("<strong>"+p.name+"</strong> reached Boss Arena! Waiting for a 2nd player in Ring 3.");
       } else {
         p.enemy = G.boss;
-        log("<strong>2-PLAYER BOSS FIGHT!</strong> "+p.name+" engages <strong>"+G.boss.name+"</strong>!");
+        log("<strong>2-PLAYER KAMI BOSS FIGHT!</strong> "+p.name+" engages <strong>"+G.boss.name+"</strong>!");
         updateAll(); return;
       }
     } else {
@@ -468,7 +468,7 @@ function moveAction(mode) {
   }
 
   if (!p.enemy && p.ring <= 4) {
-    if (p.race === "Shadows" && p.s1Turn && mode !== "farm") {
+    if (p.race === "Shinobi" && p.s1Turn && mode !== "farm") {
       log("<strong>"+p.name+" (Phase Shift):</strong> Slipped past Ring "+p.ring+" guards without combat!");
       updateAll(); return;
     }
@@ -490,7 +490,7 @@ function doAttack() {
 
   if (!t.pvpTarget) {
     if (t.name.indexOf("Lvl 3") === 0 && p.atkTier === 0) atk -= 1;
-    if (t === G.boss && G.boss.id === "golem" && !p.berserk) atk -= 1;
+    if (t === G.boss && G.boss.id === "oyamatsumi" && !p.berserk) atk -= 1;
   }
 
   if (t.pvpTarget) {
@@ -510,8 +510,8 @@ function doAttack() {
   log(p.name+" rolled <strong>"+d+"</strong> &rarr; dealt <strong>"+dmg+" DMG</strong> to "+t.name+"!");
   applyMystOnHit(p, null, t === G.boss);
 
-  if (t === G.boss && G.boss.id === "golem" && p.atkTier === 0) {
-    p.hp -= 2; log("<strong>Golem Reflect:</strong> "+p.name+" took 2 DMG (+0 Attack)!");
+  if (t === G.boss && G.boss.id === "oyamatsumi" && p.atkTier === 0) {
+    p.hp -= 2; log("<strong>Mountain Titan Reflect:</strong> "+p.name+" took 2 DMG (+0 Attack)!");
   }
 
   if (t.hp <= 0) {
@@ -529,7 +529,7 @@ function doAttack() {
       log("<strong>"+G.boss.name+" DEFEATED!</strong> Ring 4 unlocked, +8 HP &amp; Mystical Items!");
     } else {
       let gain = t.hard ? 2 : 1;
-      if (p.race === "Orcs" && !p.jammed && t.hard) gain += 1;
+      if (p.race === "Oni" && !p.jammed && t.hard) gain += 1;
       p.res = Math.min(6, p.res + gain);
       let msg = "Defeated "+t.name+" (+"+gain+" Res)";
       if (Math.random() < 0.4) { drawSabotage(p); msg += " &amp; drew Sabotage Card!"; }
@@ -541,19 +541,19 @@ function doAttack() {
     if (t.name.indexOf("Lvl 4") === 0 && p.ring < 4) p.ring++;
 
     const def = getDef(p);
-    if (p.race === "Shadows" && !p.jammed && t !== G.boss && d6() < 4) {
+    if (p.race === "Shinobi" && !p.jammed && t !== G.boss && d6() < 4) {
       log("<strong>"+p.name+" Stealth:</strong> Mob missed counter-attack (needed 4+)!");
-    } else if (t === G.boss && G.boss.id === "hydra") {
+    } else if (t === G.boss && G.boss.id === "susanoo") {
       const mate = G.players.find(function(x){ return x.alive && x.ring === 3 && x.id !== p.id; }) || p;
       p.hp -= Math.max(1, 4 - def);
       mate.hp -= Math.max(1, 4 - getDef(mate));
-      log("<strong>Hydra Multi-Headed:</strong> Splits two 4-DMG strikes across "+p.name+" &amp; "+mate.name+"!");
+      log("<strong>Susanoo Twin Tempest:</strong> Splits two 4-DMG storm strikes across "+p.name+" &amp; "+mate.name+"!");
     } else {
       const taken = Math.max(1, t.dmg - def);
       p.hp -= taken;
       log(t.name+" hits "+p.name+" for <strong>"+taken+" DMG</strong>!");
-      if (t === G.boss && G.boss.id === "dragon") {
-        p.hp -= 2; log("<strong>Dragon Burn:</strong> +2 extra fire DMG!");
+      if (t === G.boss && G.boss.id === "kagutsuchi") {
+        p.hp -= 2; log("<strong>Kagutsuchi Burn:</strong> +2 extra fire DMG!");
       }
     }
   }
@@ -610,12 +610,12 @@ function playSabotage() {
 function useSkill1() {
   const p = cur();
   if (G.over || p.jammed || p.s1Turn || p.res < 1) return;
-  if ((p.race === "Elves" || p.race === "Orcs") && p.snared) return;
+  if ((p.race === "Tengu" || p.race === "Oni") && p.snared) return;
   p.res--; p.s1Turn = true;
-  if (p.race === "Golems") { p.bulwark = true; log("<strong>"+p.name+" (Bulwark):</strong> Halved Tower DMG this round!"); }
-  if (p.race === "Elves") { if (p.ring < 4) p.ring++; log("<strong>"+p.name+" (Wind Walk):</strong> Surged forward!"); }
-  if (p.race === "Orcs") { if (p.ring < 4) p.ring++; log("<strong>"+p.name+" (Charge):</strong> Charged inward!"); }
-  if (p.race === "Shadows") { p.focusOn = true; log("<strong>"+p.name+" (Phase Shift):</strong> Free pathing &amp; stealth advance ready!"); }
+  if (p.race === "Kijin") { p.bulwark = true; log("<strong>"+p.name+" (Bulwark):</strong> Halved Tower DMG this round!"); }
+  if (p.race === "Tengu") { if (p.ring < 4) p.ring++; log("<strong>"+p.name+" (Wind Walk):</strong> Surged forward!"); }
+  if (p.race === "Oni") { if (p.ring < 4) p.ring++; log("<strong>"+p.name+" (Charge):</strong> Charged inward!"); }
+  if (p.race === "Shinobi") { p.focusOn = true; log("<strong>"+p.name+" (Phase Shift):</strong> Free pathing &amp; stealth advance ready!"); }
   updateAll();
 }
 
@@ -623,19 +623,19 @@ function useSkill2() {
   const p = cur();
   if (G.over || p.jammed || p.s2Cd > 0) return;
   p.s2Cd = 2;
-  if (p.race === "Golems" && p.enemy) {
-    p.enemy.hp = Math.max(0, p.enemy.hp - 2);
-    log("<strong>"+p.name+" (Seismic Slam):</strong> +2 DMG &amp; knocked target back!");
+  if (p.race === "Kijin" && p.enemy) {
+    p.enemy.hp = Math.max(0, p.enemy.hp - 3);
+    log("<strong>"+p.name+" (Seismic Slam):</strong> +3 DMG &amp; knocked target back!");
     if (p.enemy.hp === 0) p.enemy = null;
-  } else if (p.race === "Elves" && p.enemy && !p.enemy.pvpTarget) {
+  } else if (p.race === "Tengu" && p.enemy && !p.enemy.pvpTarget) {
     const dmg = Math.max(1, getAtk(p));
     p.enemy.hp = Math.max(0, p.enemy.hp - dmg);
     log("<strong>"+p.name+" (Eagle Eye):</strong> Ranged shot for "+dmg+" DMG with 0 counter-damage!");
     if (p.enemy.hp === 0) p.enemy = null;
-  } else if (p.race === "Orcs") {
+  } else if (p.race === "Oni") {
     p.berserk = true; p.hp -= 2;
     log("<strong>"+p.name+" (Berserk):</strong> +4 Attack this turn (2 self-damage)!");
-  } else if (p.race === "Shadows" && p.enemy) {
+  } else if (p.race === "Shinobi" && p.enemy) {
     p.enemy.hp = Math.max(0, p.enemy.hp - 3);
     log("<strong>"+p.name+" (Backstab):</strong> Struck target for +3 bonus DMG!");
     if (p.enemy.hp === 0) p.enemy = null;
@@ -647,15 +647,15 @@ function useSkill3() {
   const p = cur();
   const opp = pickOpponent(p);
   if (G.over || p.jammed || p.s3Used) return;
-  if (p.race === "Golems" && p.ring === 5) {
-    p.s3Used = true; log("<strong>"+p.name+" (Core Link):</strong> +2 permanent Defense inside Ring 5!");
-  } else if (p.race === "Elves" && p.ring <= 4) {
-    p.s3Used = true; p.hp = Math.min(30, p.hp + 15);
-    log("<strong>"+p.name+" (Nature's Grace):</strong> Restored +15 HP!");
-  } else if (p.race === "Orcs" && opp) {
+  if (p.race === "Kijin" && p.ring >= 4) {
+    p.s3Used = true; log("<strong>"+p.name+" (Core Link):</strong> +2 permanent Defense in Rings 4 &amp; 5!");
+  } else if (p.race === "Tengu" && p.ring <= 4) {
+    p.s3Used = true; p.hp = Math.min(30, p.hp + 12);
+    log("<strong>"+p.name+" (Nature's Grace):</strong> Restored +12 HP!");
+  } else if (p.race === "Oni" && opp) {
     p.s3Used = true; const st = Math.min(2, opp.res); opp.res -= st; p.res = Math.min(6, p.res + st);
     log("<strong>"+p.name+" (Thrill of the Hunt):</strong> Stole "+st+" Resource(s) from "+opp.name+"!");
-  } else if (p.race === "Shadows" && p.ring <= 4 && opp && opp.ring === p.ring) {
+  } else if (p.race === "Shinobi" && p.ring <= 4 && opp && opp.ring === p.ring) {
     p.s3Used = true; p.redirect = true;
     log("<strong>"+p.name+" (Shadow Sabotage):</strong> Redirecting Ring "+p.ring+" Tower DMG to "+opp.name+"!");
   }
@@ -720,11 +720,11 @@ function prepTurn(p) {
 
 function towerPhase() {
   log("<strong>=== End of Round "+G.round+": Tower Firing Phase ===</strong>");
-  if (!G.bossDead && G.boss.id === "beast") {
+  if (!G.bossDead && G.boss.id === "raijin") {
     G.boss.rounds++;
     if (G.boss.rounds % 3 === 0) {
       G.players.filter(function(x){ return x.alive && x.ring === 3; }).forEach(function(x){ x.hp -= 6; });
-      log("<strong>Beast Cleave Juggernaut!</strong> Deals 6 DMG to all Ring 3 fighters!");
+      log("<strong>Raijin Thunder Cleave!</strong> Deals 6 lightning DMG to all Ring 3 fighters!");
     }
   }
 
@@ -734,7 +734,7 @@ function towerPhase() {
     const armRed = Math.min(4, pl.arm * (G.mode === "fast" ? 2 : 1));
     if (pl.ring <= 4) dmg = Math.max(1, dmg - armRed);
     if (pl.myst === "Aegis") dmg = pl.ring === 5 ? 7 : Math.max(0, dmg - 3);
-    if (pl.race === "Golems" && !pl.jammed) {
+    if (pl.race === "Kijin" && !pl.jammed) {
       dmg = Math.max(1, dmg - 1);
       if (pl.bulwark) dmg = Math.floor(dmg / 2);
     }
@@ -819,7 +819,7 @@ function updateAll() {
     }
   });
 
-  document.getElementById("bossName").textContent = G.bossDead ? G.boss.name+" — DEFEATED" : "Ring 3 Boss: "+G.boss.name;
+  document.getElementById("bossName").textContent = G.bossDead ? G.boss.name+" — DEFEATED" : "Ring 3 Kami Boss: "+G.boss.name;
   document.getElementById("bossHp").textContent = G.boss.hp+" / "+G.boss.maxHp+" HP";
   document.getElementById("bossDesc").textContent = G.boss.desc;
   document.getElementById("bossFill").style.width = (G.boss.hp / G.boss.maxHp * 100) + "%";
@@ -846,7 +846,7 @@ function updateAll() {
   const bNorm = document.getElementById("bNorm");
   bNorm.disabled = L || p.moved || !!p.enemy;
   bNorm.setAttribute("data-tip", p.ring === 3 && !G.bossDead
-    ? "Engage the Ring 3 Quadrant Boss (requires at least 2 players in Ring 3)."
+    ? "Engage the Ring 3 Kami Boss (requires at least 2 players in Ring 3)."
     : "Roll movement dice to advance 1 Ring inward along safer standard paths.");
 
   const bHard = document.getElementById("bHard");
@@ -860,17 +860,17 @@ function updateAll() {
   bf.setAttribute("data-tip", "Prime your Focus Token before moving to guarantee inward advancement.");
 
   const br = document.getElementById("bReroll");
-  br.style.display = (p.race === "Elves" || p.myst === "Hourglass") ? "inline-block" : "none";
+  br.style.display = (p.race === "Tengu" || p.myst === "Hourglass") ? "inline-block" : "none";
   br.disabled = L || p.jammed || p.rerolled || !p.moved;
-  br.setAttribute("data-tip", p.race === "Elves"
-    ? "Elf Agile Passive: Reroll your movement die once per turn for free."
+  br.setAttribute("data-tip", p.race === "Tengu"
+    ? "Tengu Agile Passive: Reroll your movement die once per turn for free."
     : "Hourglass Relic: Spend 1 Resource to reroll your movement die once per round.");
 
   const bAtk = document.getElementById("bAtk");
   bAtk.disabled = L || !p.enemy;
-  bAtk.setAttribute("data-tip", p.enemy
+  bAtk.setAttribute("data-tip",  p.enemy
     ? "Engage " + p.enemy.name + ": deals (" + getAtk(p) + " ATK + 1d6 Mod) minus target Defense."
-    : "Move first to encounter a Mob, Quadrant Boss, or Core PvP rival.");
+    : "Move first to encounter a Mob, Kami Boss, or Core PvP rival.");
 
   const rt = RACE_TIPS[p.race];
   const bs1 = document.getElementById("bS1");
@@ -881,7 +881,7 @@ function updateAll() {
   const bs2 = document.getElementById("bS2");
   bs2.textContent = rt.s2[0] + (p.s2Cd > 0 ? " [" + p.s2Cd + "]" : "");
   bs2.setAttribute("data-tip", rt.s2[1]);
-  bs2.disabled = L || p.jammed || p.s2Cd > 0 || (p.race !== "Orcs" && !p.enemy);
+  bs2.disabled = L || p.jammed || p.s2Cd > 0 || (p.race !== "Oni" && !p.enemy);
 
   const bs3 = document.getElementById("bS3");
   bs3.textContent = rt.s3[0];
@@ -911,4 +911,33 @@ function updateAll() {
 
   const bHeal = document.getElementById("bHeal");
   bHeal.disabled = L || p.res < 1 || p.hp >= 30 || p.healedTurn;
-  bHeal.setAttribute("data-tip", "Spend 1 Resource Card to restore +4
+  bHeal.setAttribute("data-tip", "Spend 1 Resource Card to restore +4 HP (once per turn).");
+
+  const bWpn = document.getElementById("bWpn");
+  bWpn.textContent = "+Attack (" + wCost + " Res)";
+  bWpn.setAttribute("data-tip", p.ring < 2
+    ? "Advance to Ring 2 or deeper to access Upgrade Camps for +Attack."
+    : "Spend " + wCost + " Resource(s) to permanently gain +" + gainStep + " Attack (Tier +" + p.atkTier + "/+" + cap + ").");
+  bWpn.disabled = L || p.ring < 2 || p.atkTier >= cap || p.res < wCost;
+
+  const bArm = document.getElementById("bArm");
+  bArm.textContent = "+Defense (" + aCost + " Res)";
+  bArm.setAttribute("data-tip", p.ring < 2
+    ? "Advance to Ring 2 or deeper to access Upgrade Camps for +Defense."
+    : "Spend " + aCost + " Resource(s) to permanently gain +" + gainStep + " Defense (Tier +" + p.defTier + "/+" + cap + ").");
+  bArm.disabled = L || p.ring < 2 || p.arm >= cap || p.res < aCost;
+
+  const bEnd = document.getElementById("bEnd");
+  bEnd.disabled = L || !p.moved || !!p.enemy;
+  bEnd.setAttribute("data-tip", !p.moved
+    ? "Choose a movement action before ending your turn."
+    : (p.enemy ? "Defeat your active enemy before ending your turn." : "Finish your turn and pass to the next player."));
+
+  const bNew = document.getElementById("bNew");
+  bNew.style.display = G.over ? "inline-block" : "none";
+  bNew.setAttribute("data-tip", "Return to Match Setup to start a new game.");
+}
+</script>
+</body>
+</html>
+
