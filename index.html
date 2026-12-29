@@ -124,7 +124,7 @@
 <div id="gameView" class="layout" style="display:none;">
   <div class="panel">
     <div class="board-wrap" id="boardWrap">
-      <img src="Battle of the Core Fortress Map.png" alt="Board" onerror="this.style.display='none';document.getElementById('svgArena').style.display='block';">
+      <img src="Battle%20of%20the%20Core%20Fortress%20Map.png" alt="Battle of the Core Fortress Map" onerror="this.style.display='none';document.getElementById('svgArena').style.display='block';">
       <svg id="svgArena" viewBox="0 0 400 400" style="display:none;">
         <rect width="400" height="400" fill="#070a12"/>
         <circle cx="200" cy="200" r="190" fill="#11192b" stroke="#334155" stroke-width="2"/>
@@ -902,3 +902,13 @@ function updateAll() {
   const bm = document.getElementById("bMyst");
   bm.style.display = (p.myst === "Warp" && p.warpCharges > 0) ? "inline-block" : "none";
   bm.disabled = L || p.ring >= 4;
+  bm.setAttribute("data-tip", "Mystical Warp (" + p.warpCharges + " charges left): Teleport 1 Ring inward.");
+
+  const cap = G.mode === "fast" ? 3 : 6;
+  const gainStep = G.mode === "fast" ? 2 : 1;
+  const wCost = p.atkTier >= 3 ? 2 : 1;
+  const aCost = p.arm >= 3 ? 2 : 1;
+
+  const bHeal = document.getElementById("bHeal");
+  bHeal.disabled = L || p.res < 1 || p.hp >= 30 || p.healedTurn;
+  bHeal.setAttribute("data-tip", "Spend 1 Resource Card to restore +4
