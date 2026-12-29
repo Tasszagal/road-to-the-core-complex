@@ -19,7 +19,7 @@
   @media (max-width:920px) { .layout { grid-template-columns:1fr; } }
   .board-wrap { position:relative; width:100%; aspect-ratio:1/1; border-radius:8px; overflow:hidden; border:2px solid var(--border); background:#070a12; }
   .board-wrap img, .board-wrap svg { width:100%; height:100%; display:block; object-fit:cover; }
-  .tok { position:absolute; width:22px; height:22px; border-radius:50%; border:2px solid #000; transform:translate(-50%,-50%); transition:0.35s; display:flex; align-items:center; justify-content:center; font-size:0.65rem; font-weight:900; color:#000; z-index:5; }
+  .tok { position:absolute; width:22px; height:22px; border-radius:50%; border:2px solid #000; transform:translate(-50%,-50%); display:flex; align-items:center; justify-content:center; font-size:0.65rem; font-weight:900; color:#000; z-index:5; transition:left 0.65s cubic-bezier(0.22,1,0.36,1), top 0.65s cubic-bezier(0.22,1,0.36,1); }
   .roster { display:grid; grid-template-columns:repeat(auto-fit,minmax(195px,1fr)); gap:7px; margin-bottom:10px; }
   .p-box { position:relative; background:var(--card); border:2px solid var(--border); border-radius:7px; padding:7px; font-size:0.74rem; line-height:1.35; display:flex; gap:8px; align-items:center; }
   .p-box.active { border-color:var(--gold); box-shadow:0 0 8px rgba(247,201,72,0.25); }
@@ -71,6 +71,31 @@
   .modal-card table { width:100%; border-collapse:collapse; margin:8px 0; font-size:0.78rem; }
   .modal-card th, .modal-card td { border:1px solid var(--border); padding:5px 8px; text-align:left; }
   .modal-card th { background:#0b0f19; color:var(--gold); }
+
+  /* Character Motion & Combat Animations */
+  @keyframes floatIdle {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-3px); }
+  }
+  @keyframes activePulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(1.05); box-shadow: 0 0 10px #f7c948; }
+    50% { transform: translate(-50%, -50%) scale(1.22); box-shadow: 0 0 18px #f7c948; }
+  }
+  @keyframes attackLunge {
+    0% { transform: translateX(0); }
+    40% { transform: translateX(14px) scale(1.04); }
+    100% { transform: translateX(0); }
+  }
+  @keyframes hitShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); filter: brightness(1.6); }
+    75% { transform: translateX(6px); }
+  }
+  .p-box.active .portrait { animation: floatIdle 1.8s ease-in-out infinite; border-color: var(--gold); }
+  .portrait-lg { animation: floatIdle 2.4s ease-in-out infinite; }
+  .tok.active-tok { animation: activePulse 1.4s infinite; z-index: 10; border-color: #fff; }
+  .anim-lunge { animation: attackLunge 0.35s ease-out; }
+  .anim-hit { animation: hitShake 0.35s ease-in-out; }
 </style>
 </head>
 <body>
@@ -131,7 +156,7 @@
     </div>
     <div data-tip="Each player starts with 10 HP, +1 Attack, 0 Defense, and 2 Resource Cubes.">
       <label style="font-size:0.78rem; color:var(--muted);">Ruleset</label><br>
-      <div style="margin-top:8px; color:var(--cyan); font-weight:700; font-size:0.82rem;">1-Page Tabletop Edition (v3.1)</div>
+      <div style="margin-top:8px; color:var(--cyan); font-weight:700; font-size:0.82rem;">1-Page Tabletop Edition (v3.2)</div>
     </div>
   </div>
   <div id="playerSlots" class="setup-grid" style="margin-top:10px;"></div>
@@ -163,7 +188,7 @@
 
   <div class="panel">
     <div class="roster" id="rosterGrid"></div>
-    <div class="boss-bar">
+    <div class="boss-bar" id="bossBar">
       <div class="portrait-lg" id="bossArt"></div>
       <div style="flex:1;">
         <div style="display:flex; justify-content:space-between;">
@@ -297,6 +322,13 @@ function toggleRules(show) { document.getElementById("rulesModal").style.display
 function log(m) {
   const b = document.getElementById("logBox");
   b.innerHTML = "<div>"+m+"</div>"+b.innerHTML;
+}
+
+function triggerAnim(el, cls) {
+  if (!el) return;
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
 }
 
 function updateSlotPreview(idx) {
@@ -493,6 +525,11 @@ function doAttack() {
   const p = cur();
   const t = p.enemy;
   if (!t || G.over) return;
+
+  triggerAnim(document.querySelector(".p-box.active"), "anim-lunge");
+  if (t === G.boss) triggerAnim(document.getElementById("bossBar"), "anim-hit");
+  else triggerAnim(document.getElementById("mobBox"), "anim-hit");
+
   const roll = d6();
   const total = roll + getAtk(p);
   p.rageBonus = 0;
@@ -716,6 +753,7 @@ function updateAll() {
     const tok = document.getElementById("tok_"+pl.id);
     if (tok) {
       tok.style.display = pl.alive ? "flex" : "none";
+      tok.classList.toggle("active-tok", isAct && pl.alive);
       const radii = [0, 42, 33, 24, 15, 5];
       const r = radii[pl.ring];
       const angle = ((pl.gate - 1) * (Math.PI / 4)) + (pl.id * 0.12);
