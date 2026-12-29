@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The Road to the Core — v2.3</title>
+<title>The Road to the Core — Tabletop Edition</title>
 <style>
   :root {
     --bg:#0b0f19; --panel:#151d2e; --card:#101624; --border:#2a3752;
@@ -13,7 +13,7 @@
   * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
   body { margin:0; background:var(--bg); color:var(--text); display:flex; flex-direction:column; align-items:center; padding:12px; }
   h1 { margin:0 0 2px; color:var(--gold); text-transform:uppercase; font-size:1.35rem; letter-spacing:1px; }
-  .sub { color:var(--muted); font-size:0.82rem; margin-bottom:12px; text-align:center; }
+  .sub { color:var(--muted); font-size:0.82rem; margin-bottom:10px; text-align:center; }
   .panel { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:14px; }
   .layout { display:grid; grid-template-columns:390px 1fr; gap:14px; max-width:1220px; width:100%; }
   @media (max-width:920px) { .layout { grid-template-columns:1fr; } }
@@ -24,8 +24,15 @@
   .p-box { position:relative; background:var(--card); border:2px solid var(--border); border-radius:7px; padding:7px; font-size:0.74rem; line-height:1.35; display:flex; gap:8px; align-items:center; }
   .p-box.active { border-color:var(--gold); box-shadow:0 0 8px rgba(247,201,72,0.25); }
   .p-box.dead { opacity:0.45; }
-  .portrait { width:44px; height:44px; border-radius:8px; border:1px solid #334155; background:#090d16; flex-shrink:0; overflow:hidden; display:flex; align-items:center; justify-content:center; }
-  .portrait-lg { width:54px; height:54px; border-radius:8px; border:1px solid #475569; background:#090d16; flex-shrink:0; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+
+  /* Sprite Sheet Portrait Frames (2x2 Grid Auto-Crop) */
+  .portrait { width:48px; height:48px; border-radius:8px; border:1px solid #475569; background-color:#090d16; background-size:200% 200%; background-repeat:no-repeat; flex-shrink:0; }
+  .portrait-lg { width:60px; height:60px; border-radius:8px; border:1px solid #64748b; background-color:#090d16; background-size:200% 200%; background-repeat:no-repeat; flex-shrink:0; }
+  .sp-tl { background-position:0% 0%; }
+  .sp-tr { background-position:100% 0%; }
+  .sp-bl { background-position:0% 100%; }
+  .sp-br { background-position:100% 100%; }
+
   .boss-bar { background:#23111a; border:1px solid #991b1b; border-radius:8px; padding:8px 10px; margin-bottom:8px; font-size:0.8rem; display:flex; gap:10px; align-items:center; }
   .bar-bg { width:100%; height:9px; background:#090d16; border-radius:5px; overflow:hidden; margin-top:4px; }
   .bar-fill { height:100%; background:linear-gradient(90deg,#dc2626,#f59e0b); transition:0.25s; }
@@ -57,37 +64,81 @@
   .slot-box { background:#101624; border:1px solid var(--border); padding:8px; border-radius:6px; display:flex; gap:8px; align-items:center; }
   select { background:#0b0f19; color:#fff; border:1px solid var(--border); padding:6px 8px; border-radius:5px; font-size:0.82rem; }
   .tag { display:inline-block; padding:1px 5px; border-radius:4px; background:#1e293b; color:var(--gold); font-weight:700; font-size:0.7rem; }
+
+  .modal-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.82); z-index:100; align-items:center; justify-content:center; padding:16px; }
+  .modal-card { background:var(--panel); border:2px solid var(--gold); border-radius:10px; max-width:740px; width:100%; max-height:88vh; overflow-y:auto; padding:18px; font-size:0.84rem; line-height:1.5; }
+  .modal-card h2 { margin:0 0 8px; color:var(--gold); font-size:1.15rem; }
+  .modal-card h3 { margin:12px 0 4px; color:var(--cyan); font-size:0.95rem; }
+  .modal-card table { width:100%; border-collapse:collapse; margin:8px 0; font-size:0.78rem; }
+  .modal-card th, .modal-card td { border:1px solid var(--border); padding:5px 8px; text-align:left; }
+  .modal-card th { background:#0b0f19; color:var(--gold); }
 </style>
 </head>
 <body>
 
-<h1>The Road to the Core</h1>
-<div class="sub">v2.3 Illustrated Edition &bull; Kijin (golem), Tengu (elf), Oni (orc), Shinobi (shadow) &bull; Hover Any Button or Card</div>
+<div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:center;">
+  <h1>The Road to the Core</h1>
+  <button type="button" class="gold" onclick="toggleRules(true)" data-tip="Open the 1-Page Tabletop Rulebook">Rules &amp; Guide</button>
+</div>
+<div class="sub">1-Page Tabletop Edition &bull; 10 HP &bull; 1d6 + ATK vs. Target # &bull; Solo Boss Scaling</div>
+
+<div id="rulesModal" class="modal-bg" onclick="if(event.target===this)toggleRules(false)">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h2>The Road to the Core — 1-Page Tabletop Rules</h2>
+      <button type="button" class="red" onclick="toggleRules(false)">Close</button>
+    </div>
+    <p><strong>Goal:</strong> Advance inward across 5 concentric rings and be the last warrior standing inside <strong>Ring 5 (The Core)</strong>.</p>
+    <h3>1. Turn Sequence (3 Simple Steps)</h3>
+    <ul>
+      <li><strong>Step 1 — Move (1d6):</strong> Roll <code>1d6</code> to advance inward (<code>3+</code> in Rings 1–2, <code>4+</code> into Ring 5), stay in your Ring to farm, or spend <strong>1 Resource Cube</strong> to pick your path freely.</li>
+      <li><strong>Step 2 — Resolve Space:</strong> Roll <code>1d6 + Your Attack</code> against the Guardian's <strong>Target #</strong>. Equal or beat it to win <strong>+1 Resource</strong> (<strong>+2</strong> on Harder Routes) and draw a Sabotage card on a natural <code>6</code>. Fail and take Fail DMG minus Defense (min <code>1</code>).</li>
+      <li><strong>Step 3 — Tower Firing Phase:</strong> At the end of each round, every player takes <strong>Tower DMG minus Defense</strong> (min <code>1</code>).</li>
+    </ul>
+    <table>
+      <tr><th>Ring</th><th>Location</th><th>Tower DMG</th><th>Guardian</th><th>Target #</th><th>Fail DMG</th></tr>
+      <tr><td>Ring 1</td><td>Outer Rim</td><td>1</td><td>Ashigaru (scout)</td><td>4+</td><td>1</td></tr>
+      <tr><td>Ring 2</td><td>The Thicket</td><td>2</td><td>Monoban (sentinel)</td><td>5+</td><td>2</td></tr>
+      <tr><td>Ring 3</td><td>The Wall</td><td>3</td><td>Hatamoto (elite guard)</td><td>6+</td><td>3</td></tr>
+      <tr><td>Ring 4</td><td>The Void</td><td>4</td><td>Yokai (void stalker)</td><td>7+</td><td>4</td></tr>
+      <tr><td>Ring 5</td><td>The Core</td><td>5</td><td>Final 1v1 PvP Duel (Max 2 Players)</td><td>—</td><td>—</td></tr>
+    </table>
+    <h3>2. Playable Clans (1 Passive + 1 Cube Skill)</h3>
+    <ul>
+      <li><strong>Kijin (golem):</strong> <em>Passive:</em> -1 Tower DMG (min 1). <em>Spend 1 Cube:</em> Ignore all Tower DMG this round.</li>
+      <li><strong>Tengu (elf):</strong> <em>Passive:</em> Reroll movement die once/turn. <em>Spend 1 Cube:</em> Move 1 Ring inward immediately.</li>
+      <li><strong>Oni (orc):</strong> <em>Passive:</em> +1 extra Resource on Harder Routes. <em>Spend 1 Cube:</em> +3 Attack for your next strike.</li>
+      <li><strong>Shinobi (shadow):</strong> <em>Passive:</em> Take 0 Fail DMG on a 4+ roll. <em>Spend 1 Cube:</em> Bypass a Guardian without fighting or steal 1 Resource.</li>
+    </ul>
+    <h3>3. Kami Bosses &amp; The Core</h3>
+    <ul>
+      <li><strong>Ring 3 Kami Boss:</strong> Any players in Ring 3 may strike the Boss (<code>1d6 + ATK vs. Target # = 1 Wound</code>). If only <strong>1 player</strong> is in Ring 3, the Boss scales down to <strong>half HP</strong>!</li>
+      <li><strong>The Core (Ring 5):</strong> Max <strong>2 players</strong> may enter. Once the 1st enters, a <strong>3-round countdown</strong> starts—if no 2nd player enters in time, The Core collapses and nobody wins.</li>
+    </ul>
+  </div>
+</div>
 
 <div id="setupView" class="panel" style="max-width:700px; width:100%;">
   <h2 style="margin-top:0; color:var(--gold); font-size:1.1rem;">Match Setup (2–8 Players)</h2>
   <div class="setup-grid">
-    <div data-tip="Fast-Play caps upgrades at +3 (+2/tier) with 1 Focus Token/turn. Standard caps at +6 (+1/tier) with 2d6 doubles free movement.">
-      <label style="font-size:0.78rem; color:var(--muted);">Game Mode</label><br>
-      <select id="cfgMode" style="width:100%; margin-top:4px;">
-        <option value="fast">Streamlined Fast-Play (+3 Cap, +2/Tier, 1 Focus Token)</option>
-        <option value="standard">Standard Mode v2.3 (+6 Cap, 2d6 Doubles Free Move)</option>
-      </select>
-    </div>
     <div data-tip="Choose 2 to 8 players. Slots 3–8 default to AI Bots.">
       <label style="font-size:0.78rem; color:var(--muted);">Player Count</label><br>
       <select id="cfgCount" style="width:100%; margin-top:4px;" onchange="renderSetupSlots()">
-        <option value="4" selected>4 Players (Standard Minimum)</option>
-        <option value="2">2 Players (Quick Head-to-Head)</option>
+        <option value="4" selected>4 Players (Standard)</option>
+        <option value="2">2 Players (1v1 Duel)</option>
         <option value="5">5 Players</option>
         <option value="6">6 Players</option>
         <option value="7">7 Players</option>
         <option value="8">8 Players (Full Arena)</option>
       </select>
     </div>
+    <div data-tip="Each player starts with 10 HP, 1 Attack, 0 Defense, and 2 Resource Cubes.">
+      <label style="font-size:0.78rem; color:var(--muted);">Ruleset</label><br>
+      <div style="margin-top:8px; color:var(--cyan); font-weight:700; font-size:0.82rem;">1-Page Tabletop Edition (v3.0)</div>
+    </div>
   </div>
   <div id="playerSlots" class="setup-grid" style="margin-top:10px;"></div>
-  <button type="button" class="gold" style="width:100%; padding:10px; margin-top:10px; font-size:0.9rem;" onclick="launchGame()" data-tip="Assigns Outer Rim Gates (1–8), summons a Ring 3 Kami Boss, and starts Round 1.">
+  <button type="button" class="gold" style="width:100%; padding:10px; margin-top:10px; font-size:0.9rem;" onclick="launchGame()">
     Roll Starting Gates (1–8) &amp; Start Match
   </button>
 </div>
@@ -103,15 +154,11 @@
         <circle cx="200" cy="200" r="114" fill="#231629" stroke="#991b1b" stroke-width="2.5" stroke-dasharray="5 4"/>
         <circle cx="200" cy="200" r="76" fill="#1b1640" stroke="#7c3aed" stroke-width="2"/>
         <circle cx="200" cy="200" r="38" fill="#92400e" stroke="#f7c948" stroke-width="2.5"/>
-        <text x="200" y="23" fill="#94a3b8" font-size="8.5" text-anchor="middle">RING 1: OUTER RIM (1 DMG)</text>
-        <text x="200" y="61" fill="#94a3b8" font-size="8.5" text-anchor="middle">RING 2: THICKET (2 DMG)</text>
-        <text x="200" y="99" fill="#fca5a5" font-size="8.5" text-anchor="middle">RING 3: WALL &amp; KAMI BOSSES (4 DMG)</text>
-        <text x="200" y="137" fill="#c4b5fd" font-size="8.5" text-anchor="middle">RING 4: THE VOID (7 DMG)</text>
-        <text x="200" y="203" fill="#fff" font-size="9" font-weight="bold" text-anchor="middle">THE CORE (10)</text>
+        <text x="200" y="203" fill="#fff" font-size="9" font-weight="bold" text-anchor="middle">THE CORE (5 DMG)</text>
       </svg>
     </div>
     <div style="margin-top:8px; font-size:0.78rem; color:var(--muted); display:flex; justify-content:space-between;">
-      <span>Towers: <strong style="color:var(--red);">1 / 2 / 4 / 7 / 10</strong></span>
+      <span>Towers: <strong style="color:var(--red);">1 / 2 / 3 / 4 / 5</strong></span>
       <span id="coreBadge" style="color:var(--cyan); font-weight:700;"></span>
       <span>Round: <strong id="roundLabel" style="color:var(--gold);">1</strong></span>
     </div>
@@ -124,7 +171,7 @@
       <div style="flex:1;">
         <div style="display:flex; justify-content:space-between;">
           <strong id="bossName" style="color:#fca5a5;">Kami Boss</strong>
-          <span id="bossHp" style="color:var(--gold); font-weight:700;">48 / 48 HP</span>
+          <span id="bossHp" style="color:var(--gold); font-weight:700;">6 / 6 HP</span>
         </div>
         <div id="bossDesc" style="font-size:0.73rem; color:var(--muted); margin-top:2px;"></div>
         <div class="bar-bg"><div class="bar-fill" id="bossFill" style="width:100%;"></div></div>
@@ -137,11 +184,10 @@
       <div class="portrait-lg" id="mobArt"></div>
       <div style="flex:1;">
         <div style="display:flex; justify-content:space-between;">
-          <strong id="mobTitle" style="color:#e9d5ff;">Mob</strong>
+          <strong id="mobTitle" style="color:#e9d5ff;">Guardian</strong>
           <span id="mobStats" style="color:var(--gold); font-weight:700;"></span>
         </div>
         <div id="mobTrait" style="font-size:0.74rem; color:var(--muted); margin-top:2px;"></div>
-        <div class="bar-bg"><div class="bar-fill" id="mobFill" style="width:100%;"></div></div>
       </div>
     </div>
 
@@ -149,23 +195,21 @@
       <button type="button" class="blue" id="bFarm" onclick="moveAction('farm')">Farm Current Ring</button>
       <button type="button" class="gold" id="bNorm" onclick="moveAction('normal')">Advance (Normal Path)</button>
       <button type="button" class="gold" id="bHard" onclick="moveAction('hard')">Advance (Harder Route)</button>
-      <button type="button" id="bFocus" onclick="useFocus()">Use Focus Token</button>
+      <button type="button" id="bFocus" onclick="useFreePath()">Spend 1 Cube: Free Path</button>
       <button type="button" id="bReroll" style="display:none;" onclick="rerollMove()">Reroll Move Die</button>
     </div>
 
     <div class="btn-group">
       <button type="button" id="bAtk" onclick="doAttack()" disabled>Engage Target</button>
-      <button type="button" id="bS1" onclick="useSkill1()">Skill 1 (1 Res)</button>
-      <button type="button" id="bS2" onclick="useSkill2()">Skill 2 (2-Turn CD)</button>
-      <button type="button" id="bS3" onclick="useSkill3()">Skill 3 (1/Game)</button>
+      <button type="button" id="bSkill" onclick="useClanSkill()">Clan Cube Ability (1 Res)</button>
+      <button type="button" class="purple" id="bSab" onclick="playSabotage()" disabled>Play Sabotage</button>
+      <button type="button" id="bMyst" onclick="useMystical()" style="display:none;">Use Warp Relic</button>
     </div>
 
     <div class="btn-group">
-      <button type="button" class="purple" id="bSab" onclick="playSabotage()" disabled>Play Sabotage</button>
-      <button type="button" id="bMyst" onclick="useMystical()" style="display:none;">Use Mystical Warp</button>
-      <button type="button" id="bHeal" onclick="healAction()">Heal +4 HP (1 Res)</button>
-      <button type="button" id="bWpn" onclick="upgradeAction('wpn')">+Attack (1 Res)</button>
-      <button type="button" id="bArm" onclick="upgradeAction('arm')">+Defense (1 Res)</button>
+      <button type="button" id="bHeal" onclick="healAction()">Heal +3 HP (1 Res)</button>
+      <button type="button" id="bWpn" onclick="upgradeAction('atk')">+1 Attack (1 Res)</button>
+      <button type="button" id="bArm" onclick="upgradeAction('def')">+1 Defense (1 Res)</button>
       <button type="button" class="red" id="bEnd" onclick="endTurn()" disabled>End Turn</button>
       <button type="button" class="gold" id="bNew" style="display:none;" onclick="backToSetup()">New Match</button>
     </div>
@@ -177,96 +221,76 @@
 <script>
 const COLORS = ["#f7c948","#38bdf8","#22c55e","#f43f5e","#c084fc","#fb923c","#2dd4bf","#a3e635"];
 const RACES = ["Kijin (golem)","Tengu (elf)","Oni (orc)","Shinobi (shadow)"];
-const TOWER_DMG = [0,1,2,4,7,10];
+const TOWER_DMG = [0,1,2,3,4,5];
 const RINGS = ["","Ring 1: Outer Rim","Ring 2: The Thicket","Ring 3: The Wall","Ring 4: The Void","Ring 5: The Core"];
 
-const ART = {
-  "Kijin (golem)": '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#1e293b"/><polygon points="32,8 50,20 46,52 18,52 14,20" fill="#64748b" stroke="#cbd5e1" stroke-width="2"/><rect x="21" y="24" width="8" height="4" fill="#38bdf8"/><rect x="35" y="24" width="8" height="4" fill="#38bdf8"/><path d="M22 38h20v6H22z" fill="#334155"/><circle cx="32" cy="14" r="3" fill="#f7c948"/></svg>',
-  "Tengu (elf)": '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#064e3b"/><path d="M10 24 Q32 8 54 24 L46 34 Q32 22 18 34 Z" fill="#10b981"/><circle cx="32" cy="34" r="14" fill="#fde68a"/><polygon points="32,33 44,37 32,40" fill="#ef4444"/><circle cx="27" cy="31" r="2.2" fill="#0f172a"/><circle cx="37" cy="31" r="2.2" fill="#0f172a"/><rect x="24" y="16" width="16" height="6" rx="2" fill="#111827"/></svg>',
-  "Oni (orc)": '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#450a0a"/><path d="M16 24 L12 10 L24 20 Z M48 24 L52 10 L40 20 Z" fill="#fef08a"/><circle cx="32" cy="35" r="16" fill="#dc2626"/><circle cx="26" cy="32" r="2.5" fill="#fef08a"/><circle cx="38" cy="32" r="2.5" fill="#fef08a"/><path d="M22 43 Q32 39 42 43" stroke="#111827" stroke-width="3" fill="none"/><polygon points="24,43 26,38 28,43" fill="#fff"/><polygon points="36,43 38,38 40,43" fill="#fff"/></svg>',
-  "Shinobi (shadow)": '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#1e1b4b"/><circle cx="32" cy="32" r="17" fill="#312e81"/><path d="M16 26 H48 V36 H16 Z" fill="#0f172a"/><rect x="20" y="28" width="24" height="6" rx="3" fill="#c084fc"/><circle cx="26" cy="31" r="2" fill="#fff"/><circle cx="38" cy="31" r="2" fill="#fff"/><path d="M14 24 L50 24" stroke="#ef4444" stroke-width="2.5"/></svg>',
-  raijin: '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#172554"/><circle cx="32" cy="32" r="22" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="6 4"/><circle cx="32" cy="34" r="13" fill="#3b82f6"/><polygon points="30,14 24,30 32,30 28,48 42,28 33,28" fill="#fef08a"/></svg>',
-  kagutsuchi: '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#450a0a"/><path d="M32 8 C46 22 50 36 32 54 C14 36 18 22 32 8 Z" fill="#ea580c"/><path d="M32 18 C40 28 42 38 32 50 C22 38 24 28 32 18 Z" fill="#facc15"/><circle cx="27" cy="34" r="2" fill="#000"/><circle cx="37" cy="34" r="2" fill="#000"/></svg>',
-  susanoo: '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#083344"/><path d="M12 42 Q22 18 32 42 Q42 18 52 42" stroke="#22d3ee" stroke-width="4" fill="none"/><path d="M14 50 Q32 34 50 50" stroke="#38bdf8" stroke-width="3" fill="none"/><circle cx="32" cy="22" r="6" fill="#bae6fd"/></svg>',
-  oyamatsumi: '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#1c1917"/><polygon points="32,10 54,50 10,50" fill="#57534e" stroke="#a8a29e" stroke-width="2"/><polygon points="32,10 41,26 32,22 23,26" fill="#e7e5e4"/><rect x="24" y="34" width="16" height="6" fill="#f59e0b"/></svg>',
-  mob1: '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#1e293b"/><path d="M14 36 L32 20 L50 36 Z" fill="#d97706"/><circle cx="32" cy="40" r="10" fill="#94a3b8"/><line x1="48" y1="12" x2="48" y2="54" stroke="#e2e8f0" stroke-width="2.5"/></svg>',
-  mob2: '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#1e1b4b"/><rect x="22" y="14" width="20" height="38" fill="#475569" stroke="#94a3b8" stroke-width="2"/><polygon points="18,14 46,14 32,6" fill="#ef4444"/><circle cx="32" cy="26" r="4" fill="#facc15"/></svg>',
-  mob3: '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#31102f"/><path d="M16 18 L32 10 L48 18 L44 48 L20 48 Z" fill="#991b1b" stroke="#f7c948" stroke-width="2"/><path d="M22 14 L14 8 M42 14 L50 8" stroke="#f7c948" stroke-width="3"/><rect x="23" y="26" width="18" height="5" fill="#0f172a"/></svg>',
-  mob4: '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#090d16"/><circle cx="32" cy="30" r="16" fill="#581c87" stroke="#c084fc" stroke-width="2"/><circle cx="26" cy="28" r="3" fill="#f43f5e"/><circle cx="38" cy="28" r="3" fill="#f43f5e"/><path d="M20 44 L24 54 L32 46 L40 54 L44 44" fill="#7e22ce"/></svg>'
+/* Sprite Sheet Map: { sheet: filename, quad: sp-tl | sp-tr | sp-bl | sp-br } */
+const SPRITES = {
+  "Kijin (golem)":    { sheet:"clans.png",  quad:"sp-tl" },
+  "Tengu (elf)":      { sheet:"clans.png",  quad:"sp-tr" },
+  "Oni (orc)":        { sheet:"clans.png",  quad:"sp-bl" },
+  "Shinobi (shadow)": { sheet:"clans.png",  quad:"sp-br" },
+  raijin:             { sheet:"bosses.png", quad:"sp-tl" },
+  kagutsuchi:         { sheet:"bosses.png", quad:"sp-tr" },
+  susanoo:            { sheet:"bosses.png", quad:"sp-bl" },
+  oyamatsumi:         { sheet:"bosses.png", quad:"sp-br" },
+  mob1:               { sheet:"mobs.png",   quad:"sp-tl" },
+  mob2:               { sheet:"mobs.png",   quad:"sp-tr" },
+  mob3:               { sheet:"mobs.png",   quad:"sp-bl" },
+  mob4:               { sheet:"mobs.png",   quad:"sp-br" }
 };
 
-const RACE_PASSIVES = {
-  "Kijin (golem)": "Tower Resistance: Take -1 DMG from all Towers (min 1).",
-  "Tengu (elf)": "Agile: Reroll your movement die once per turn.",
-  "Oni (orc)": "Battle Lust: Draw +1 extra Resource after Harder Route fights.",
-  "Shinobi (shadow)": "Stealth: Mobs only counter-attack you on a 4+ roll (1d6)."
-};
+function applySprite(el, key) {
+  const s = SPRITES[key] || SPRITES.mob1;
+  el.classList.remove("sp-tl","sp-tr","sp-bl","sp-br");
+  el.classList.add(s.quad);
+  el.style.backgroundImage = "url('" + s.sheet + "')";
+}
 
-const RACE_TIPS = {
+const CLAN_INFO = {
   "Kijin (golem)": {
-    s1: ["Bulwark (1 Res)", "Bulwark: Halve all Tower damage taken at the end of this round."],
-    s2: ["Seismic Slam (2 CD)", "Seismic Slam: Deal +3 bonus damage to your active target."],
-    s3: ["Core Link (1/Game)", "Core Link: Activate in Ring 4 or Ring 5 for +2 permanent Defense."]
+    passive: "Passive: Take -1 Tower DMG (min 1).",
+    btn: "Aegis Guard (1 Res)",
+    tip: "Spend 1 Resource Cube to ignore all Tower DMG at the end of this round."
   },
   "Tengu (elf)": {
-    s1: ["Wind Walk (1 Res)", "Wind Walk: Surge +1 Ring inward immediately (blocked if Snared)."],
-    s2: ["Eagle Eye (2 CD)", "Eagle Eye: Strike a Mob from range with 0 counter-attack damage."],
-    s3: ["Nature's Grace (1/Game)", "Nature's Grace: Immediately restore +12 HP in Rings 1–4."]
+    passive: "Passive: Reroll your movement die once per turn.",
+    btn: "Gale Dash (1 Res)",
+    tip: "Spend 1 Resource Cube to advance 1 Ring inward immediately (up to Ring 4)."
   },
   "Oni (orc)": {
-    s1: ["Charge (1 Res)", "Charge: Rush +1 Ring inward toward the nearest enemy (blocked if Snared)."],
-    s2: ["Berserk (2 CD)", "Berserk: Gain +4 Attack this turn at the cost of 2 self-damage."],
-    s3: ["Thrill of Hunt (1/Game)", "Thrill of the Hunt: Steal up to 2 Resources from a rival in your Ring."]
+    passive: "Passive: Gain +1 extra Resource Cube from Harder Routes.",
+    btn: "Oni Rage (1 Res)",
+    tip: "Spend 1 Resource Cube to gain +3 Attack for your next combat roll."
   },
   "Shinobi (shadow)": {
-    s1: ["Phase Shift (1 Res)", "Phase Shift: Use BEFORE Advancing to guarantee free pathing and skip Mob combat."],
-    s2: ["Backstab (2 CD)", "Backstab: Strike your active target for +3 bonus damage."],
-    s3: ["Shadow Sabotage (1/Game)", "Shadow Sabotage: Redirect your Ring 1–4 Tower damage onto a rival in your Ring."]
+    passive: "Passive: Take 0 Fail DMG from Guardians on a 4+ roll.",
+    btn: "Shadow Step (1 Res)",
+    tip: "Spend 1 Resource Cube to bypass the current Guardian (or steal 1 Cube from a rival in your Ring)."
   }
 };
 
-const SABOTAGE_TIPS = {
-  Hook: "Hook: Pull a rival 1 Ring outward away from The Core.",
-  Trap: "Trap: Halve target rival's movement roll on their next turn.",
-  Smoke: "Smoke: Active Ring Towers deal +2 bonus damage to target rival this round.",
-  Curse: "Curse: Force target rival to move randomly next turn (blocks Focus).",
-  Bolt: "Bolt: Deal 4 flat damage (ignores Defense) to target rival.",
-  Grease: "Grease: Push target rival 1 Ring outward along connected paths.",
-  Jammer: "Jammer: Disable target rival's Racial Passive and Skills until next turn.",
-  Flare: "Flare: Spawn Monoban (sentinel) directly onto target rival."
-};
-
-const MYSTICAL_TIPS = {
-  Aegis: "Aegis: -3 Tower DMG in Rings 1–4 (min 0); take 7 Tower DMG in Ring 5.",
-  Hourglass: "Hourglass: Spend 1 Resource to reroll movement die once per round.",
-  Scythe: "Scythe: +2 Attack; steal 2 Resources vs players (or +1 Resource vs Kami Boss).",
-  Eye: "Eye: Carry up to 2 Sabotage Cards at once; draw 1 Sabotage on claim.",
-  Cloak: "Cloak: +2 Defense; immune to enemy Sabotage cards in Rings 1–4.",
-  Totem: "Totem: Heal 2 HP each time you damage a Boss or player (max 4 HP/rd).",
-  Warp: "Warp: Twice per game, teleport 1 Ring inward (up to Ring 4).",
-  Decree: "Decree: +1 Attack and +1 Defense inside Ring 5 (The Core)."
-};
-
 const BOSSES = [
-  { id:"raijin", name:"Raijin (beast) — SE", hp:48, maxHp:48, dmg:8, desc:"Thunder Cleave: Every 3rd round deals 6 lightning DMG to BOTH players." },
-  { id:"kagutsuchi", name:"Kagutsuchi (dragon) — NW", hp:44, maxHp:44, dmg:9, desc:"Inferno Apex: Attacks lowest-HP player & applies Burn (+2 fire DMG)." },
-  { id:"susanoo", name:"Susanoo (hydra) — SW", hp:52, maxHp:52, dmg:8, desc:"Twin Tempest: Splits 2 separate 4-DMG storm strikes across players." },
-  { id:"oyamatsumi", name:"Oyamatsumi (golem) — NE", hp:56, maxHp:56, dmg:10, desc:"Mountain Titan: Reflects 2 DMG to +0 Attack; -1 DMG from basic hits." }
+  { id:"raijin", name:"Raijin (beast) — SE", hp:6, maxHp:6, target:6, dmg:2, desc:"Deals 2 lightning DMG to all Ring 3 players every 3rd round." },
+  { id:"kagutsuchi", name:"Kagutsuchi (dragon) — NW", hp:6, maxHp:6, target:6, dmg:3, desc:"Attacks lowest-HP fighter in Ring 3 for 3 fire DMG on failed rolls." },
+  { id:"susanoo", name:"Susanoo (hydra) — SW", hp:8, maxHp:8, target:5, dmg:2, desc:"Deals 2 storm DMG to Ring 3 fighters on failed rolls." },
+  { id:"oyamatsumi", name:"Oyamatsumi (golem) — NE", hp:8, maxHp:8, target:7, dmg:2, desc:"Reflects 1 DMG to attackers with +0 Attack." }
 ];
 
 const MOBS = {
-  1:{ tier:1, art:"mob1", name:"Lvl 1: Ashigaru (scout)", hp:6, maxHp:6, dmg:2, trait:"Snare: Blocks Wind Walk or Charge next turn." },
-  2:{ tier:2, art:"mob2", name:"Lvl 2: Monoban (sentinel)", hp:10, maxHp:10, dmg:4, trait:"Beacon: Nearest Tower deals +1 DMG this round." },
-  3:{ tier:3, art:"mob3", name:"Lvl 3: Hatamoto (elite guard)", hp:15, maxHp:15, dmg:6, trait:"Armored: -1 DMG from +0 Attack." },
-  4:{ tier:4, art:"mob4", name:"Lvl 4: Yokai (void stalker)", hp:20, maxHp:20, dmg:8, trait:"Gravity Pull: Pulls inward if not killed in 1 turn." }
+  1:{ tier:1, art:"mob1", name:"Ashigaru (scout)", target:4, dmg:1, trait:"Ring 1 Guardian: Beat Target 4+ with 1d6 + ATK." },
+  2:{ tier:2, art:"mob2", name:"Monoban (sentinel)", target:5, dmg:2, trait:"Ring 2 Guardian: Beat Target 5+ with 1d6 + ATK." },
+  3:{ tier:3, art:"mob3", name:"Hatamoto (elite guard)", target:6, dmg:3, trait:"Ring 3 Guardian: Beat Target 6+ with 1d6 + ATK." },
+  4:{ tier:4, art:"mob4", name:"Yokai (void stalker)", target:7, dmg:4, trait:"Ring 4 Guardian: Beat Target 7+ with 1d6 + ATK." }
 };
 
-const SABOTAGE_DECK = ["Hook","Trap","Smoke","Curse","Bolt","Grease","Jammer","Flare"];
-const MYSTICAL_DECK = ["Aegis","Hourglass","Scythe","Eye","Cloak","Totem","Warp","Decree"];
+const SABOTAGE_DECK = ["Hook (-1 Ring)","Bolt (2 DMG)","Smoke (+2 Tower DMG)","Flare (Spawn Sentinel)"];
+const MYSTICAL_DECK = ["Aegis (-2 Tower DMG)","Scythe (+1 ATK)","Cloak (+1 DEF)","Warp (Teleport Inward)"];
 
 let G = {};
 function d6() { return Math.floor(Math.random()*6)+1; }
 function cur() { return G.players[G.turn]; }
+function toggleRules(show) { document.getElementById("rulesModal").style.display = show ? "flex" : "none"; }
 function log(m) {
   const b = document.getElementById("logBox");
   b.innerHTML = "<div>"+m+"</div>"+b.innerHTML;
@@ -275,7 +299,7 @@ function log(m) {
 function updateSlotPreview(idx) {
   const r = document.getElementById("race_"+idx).value;
   const el = document.getElementById("slotArt_"+idx);
-  if (el) el.innerHTML = ART[r];
+  if (el) applySprite(el, r);
 }
 
 function renderSetupSlots() {
@@ -285,13 +309,14 @@ function renderSetupSlots() {
   for (let i=0; i<n; i++) {
     const isBot = i >= 2 ? "selected" : "";
     const defRace = RACES[i % 4];
+    const sp = SPRITES[defRace];
     let opts = "";
     for (let ri=0; ri<RACES.length; ri++) {
       opts += '<option value="'+RACES[ri]+'" '+(ri===i%4?'selected':'')+'>'+RACES[ri]+'</option>';
     }
     box.innerHTML +=
-      '<div class="slot-box" data-tip="Configure Player '+(i+1)+'.">' +
-      '<div class="portrait" id="slotArt_'+i+'">'+ART[defRace]+'</div>' +
+      '<div class="slot-box">' +
+      '<div class="portrait '+sp.quad+'" id="slotArt_'+i+'" style="background-image:url(\''+sp.sheet+'\');"></div>' +
       '<div style="flex:1;">' +
       '<strong style="color:'+COLORS[i]+'; font-size:0.82rem;">Player '+(i+1)+'</strong>' +
       '<div style="display:flex; gap:5px; margin-top:5px;">' +
@@ -310,10 +335,9 @@ function backToSetup() {
 }
 
 function launchGame() {
-  const mode = document.getElementById("cfgMode").value;
   const count = parseInt(document.getElementById("cfgCount").value, 10);
   const boss = JSON.parse(JSON.stringify(BOSSES[Math.floor(Math.random()*4)]));
-  boss.rounds = 0;
+  boss.rounds = 0; boss.soloScaled = false;
 
   const players = [];
   for (let i=0; i<count; i++) {
@@ -321,20 +345,16 @@ function launchGame() {
       id:i, name:"P"+(i+1),
       race:document.getElementById("race_"+i).value,
       isBot:document.getElementById("ctrl_"+i).value === "bot",
-      color:COLORS[i], gate:(i % 8) + 1, ring:1, hp:30, maxHp:30,
-      atkTier:0, defTier:0, res:2,
-      focus:mode==="fast", focusOn:false,
-      moved:false, lastMode:"normal", rerolled:false,
-      healedTurn:false, s1Turn:false, s2Cd:0, s3Used:false,
-      snared:false, jammed:false, cursed:false, trapped:false,
-      bulwark:false, berserk:false, redirect:false,
-      extraTower:0, totemHealed:0, warpCharges:2,
-      sabs:[], myst:null, enemy:null, alive:true
+      color:COLORS[i], gate:(i % 8) + 1, ring:1, hp:10, maxHp:10,
+      atk:1, def:0, res:2,
+      freePath:false, moved:false, lastMode:"normal", rerolled:false,
+      healedTurn:false, skillUsed:false, ignoreTower:false, rageBonus:0,
+      extraTower:0, warpUsed:false, sabs:[], myst:null, enemy:null, alive:true
     });
   }
 
   G = {
-    mode:mode, players:players, turn:0, round:1,
+    players:players, turn:0, round:1,
     boss:boss, bossDead:false,
     coreEntries:0, coreCountdown:3, coreStarted:false,
     mystPool:MYSTICAL_DECK.slice().sort(function(){ return Math.random()-0.5; }),
@@ -345,7 +365,7 @@ function launchGame() {
   document.getElementById("gameView").style.display = "grid";
   document.getElementById("logBox").innerHTML = "";
   renderTokens();
-  log("<strong>Match Started ("+(mode==="fast"?"Fast-Play":"Standard v2.3")+")!</strong> Boss: <strong>"+boss.name+"</strong>!");
+  log("<strong>Tabletop Match Started!</strong> Boss: <strong>"+boss.name+"</strong> ("+boss.hp+" HP, Target "+boss.target+"+).");
   updateAll();
   if (cur().isBot) setTimeout(runBotTurn, 600);
 }
@@ -365,20 +385,14 @@ function renderTokens() {
 }
 
 function getAtk(p) {
-  const step = G.mode === "fast" ? 2 : 1;
-  let a = 3 + ((p.atkTier || 0) * step);
-  if (p.berserk) a += 4;
-  if (p.myst === "Scythe") a += 2;
-  if (p.myst === "Decree" && p.ring === 5) a += 1;
+  let a = p.atk + p.rageBonus;
+  if (p.myst && p.myst.indexOf("Scythe") === 0) a += 1;
   return a;
 }
 
 function getDef(p) {
-  const step = G.mode === "fast" ? 2 : 1;
-  let d = (p.defTier || 0) * step;
-  if (p.myst === "Cloak") d += 2;
-  if (p.myst === "Decree" && p.ring === 5) d += 1;
-  if (p.race === "Kijin (golem)" && p.s3Used && p.ring >= 4 && !p.jammed) d += 2;
+  let d = p.def;
+  if (p.myst && p.myst.indexOf("Cloak") === 0) d += 1;
   return d;
 }
 
@@ -389,21 +403,19 @@ function pickOpponent(p) {
   return (sameRing.length ? sameRing : alive)[0];
 }
 
-function useFocus() {
+function useFreePath() {
   const p = cur();
-  if (!p.focus || p.moved || p.cursed || G.over) return;
-  p.focusOn = !p.focusOn;
-  log(p.name + (p.focusOn ? " primed Focus Token!" : " unprimed Focus Token."));
+  if (p.res < 1 || p.moved || p.freePath || G.over) return;
+  p.res--; p.freePath = true;
+  log("<strong>"+p.name+"</strong> spent 1 Resource Cube for guaranteed pathing!");
   updateAll();
 }
 
 function rerollMove() {
   const p = cur();
-  const canReroll = (p.race === "Tengu (elf)" && !p.jammed) || (p.myst === "Hourglass" && p.res >= 1);
-  if (!canReroll || p.rerolled || !p.moved || G.over) return;
-  if (p.race !== "Tengu (elf)" && p.myst === "Hourglass") p.res--;
+  if (p.race !== "Tengu (elf)" || p.rerolled || !p.moved || G.over) return;
   p.rerolled = true; p.enemy = null; p.moved = false;
-  log("<strong>"+p.name+"</strong> rerolls movement!");
+  log("<strong>"+p.name+" (Agile):</strong> Rerolls movement die!");
   moveAction(p.lastMode);
 }
 
@@ -413,13 +425,10 @@ function moveAction(mode) {
   p.lastMode = mode;
   p.moved = true;
 
-  let roll = G.mode === "standard" ? (d6() + d6()) : d6();
-  const doubles = G.mode === "standard" && (Math.random() < 0.17);
-  if (p.trapped) { roll = Math.max(1, Math.floor(roll / 2)); p.trapped = false; }
-  const free = (!p.cursed) && (p.focusOn || doubles || (G.mode === "fast" && roll === 6));
-  if (p.focusOn) { p.focus = false; p.focusOn = false; }
-
-  log("<strong>"+p.name+"</strong> rolled <strong>"+roll+"</strong>"+(free?" (Free Direction!)":"")+".");
+  const roll = d6();
+  const free = p.freePath || roll === 6;
+  p.freePath = false;
+  log("<strong>"+p.name+"</strong> rolled <strong>"+roll+"</strong>"+(free?" (Free Path!)":"")+".");
 
   if (mode === "farm") {
     log(p.name+" patrols <strong>"+RINGS[p.ring]+"</strong>.");
@@ -429,13 +438,15 @@ function moveAction(mode) {
   } else if (p.ring === 3) {
     if (!G.bossDead) {
       const mates = G.players.filter(function(x){ return x.alive && x.ring === 3; });
-      if (mates.length < 2) {
-        log("<strong>"+p.name+"</strong> reached Boss Arena! Waiting for a 2nd player in Ring 3.");
-      } else {
-        p.enemy = G.boss;
-        log("<strong>2-PLAYER KAMI BOSS FIGHT!</strong> "+p.name+" engages <strong>"+G.boss.name+"</strong>!");
-        updateAll(); return;
+      if (mates.length < 2 && !G.boss.soloScaled) {
+        G.boss.soloScaled = true;
+        G.boss.hp = Math.ceil(G.boss.hp / 2);
+        G.boss.maxHp = Math.ceil(G.boss.maxHp / 2);
+        log("<strong>SOLO BOSS SCALING!</strong> Only 1 player in Ring 3 — "+G.boss.name+" scales to <strong>"+G.boss.hp+" HP</strong>!");
       }
+      p.enemy = G.boss;
+      log("<strong>KAMI BOSS FIGHT!</strong> "+p.name+" engages <strong>"+G.boss.name+"</strong>!");
+      updateAll(); return;
     } else {
       p.ring = 4; log(p.name+" enters <strong>Ring 4: The Void</strong>!");
     }
@@ -448,33 +459,29 @@ function moveAction(mode) {
         G.coreStarted = true;
         log("<strong>"+p.name+" ENTERED THE CORE FIRST!</strong> 3-round countdown started!");
       } else {
-        log("<strong>"+p.name+" ENTERED THE CORE (2/2)!</strong> Final 1v1 PvP Duel is live!");
+        log("<strong>"+p.name+" ENTERED THE CORE (2/2)!</strong> Final 1v1 PvP Duel!");
       }
-      const rivalInCore = G.players.find(function(x){ return x.alive && x.id !== p.id && x.ring === 5; });
-      if (rivalInCore) {
-        p.enemy = { art:rivalInCore.race, name:rivalInCore.name+" "+rivalInCore.race, hp:rivalInCore.hp, maxHp:30, dmg:getAtk(rivalInCore), trait:"Core 1v1 PvP Opponent!", pvpTarget:rivalInCore };
+      const rival = G.players.find(function(x){ return x.alive && x.id !== p.id && x.ring === 5; });
+      if (rival) {
+        p.enemy = { art:rival.race, name:rival.name+" "+rival.race, hp:rival.hp, maxHp:10, target:getDef(rival)+3, dmg:getAtk(rival), trait:"Core 1v1 PvP Duel!", pvpTarget:rival };
       }
       updateAll(); return;
     } else {
       log(p.name+" stalled in Ring 4!");
     }
   } else if (p.ring === 5) {
-    const rivalInCore = G.players.find(function(x){ return x.alive && x.id !== p.id && x.ring === 5; });
-    if (rivalInCore) {
-      p.enemy = { art:rivalInCore.race, name:rivalInCore.name+" "+rivalInCore.race, hp:rivalInCore.hp, maxHp:30, dmg:getAtk(rivalInCore), trait:"Core 1v1 PvP Opponent!", pvpTarget:rivalInCore };
+    const rival = G.players.find(function(x){ return x.alive && x.id !== p.id && x.ring === 5; });
+    if (rival) {
+      p.enemy = { art:rival.race, name:rival.name+" "+rival.race, hp:rival.hp, maxHp:10, target:getDef(rival)+3, dmg:getAtk(rival), trait:"Core 1v1 PvP Duel!", pvpTarget:rival };
       updateAll(); return;
     }
   }
 
   if (!p.enemy && p.ring <= 4) {
-    if (p.race === "Shinobi (shadow)" && p.s1Turn && mode !== "farm") {
-      log("<strong>"+p.name+" (Phase Shift):</strong> Slipped past Ring "+p.ring+" guards without combat!");
-      updateAll(); return;
-    }
     const m = JSON.parse(JSON.stringify(MOBS[p.ring]));
-    if (mode === "hard") { m.name += " [Harder Route]"; m.hp += 2; m.maxHp += 2; m.dmg += 1; m.hard = true; }
+    if (mode === "hard") { m.name += " [Harder]"; m.target += 1; m.hard = true; }
     p.enemy = m;
-    log(p.name+" encounters <strong>"+m.name+"</strong> ("+m.hp+" HP)!");
+    log(p.name+" encounters <strong>"+m.name+"</strong> (Target <strong>"+m.target+"+</strong>)!");
   }
   updateAll();
 }
@@ -483,96 +490,90 @@ function doAttack() {
   const p = cur();
   const t = p.enemy;
   if (!t || G.over) return;
-  const d = d6();
-  const mod = d === 1 ? -1 : (d === 5 ? 1 : (d === 6 ? 2 : 0));
-  let atk = getAtk(p) + mod;
-
-  if (!t.pvpTarget) {
-    if (t.tier === 3 && p.atkTier === 0) atk -= 1;
-    if (t === G.boss && G.boss.id === "oyamatsumi" && !p.berserk) atk -= 1;
-  }
+  const roll = d6();
+  const total = roll + getAtk(p);
+  p.rageBonus = 0;
 
   if (t.pvpTarget) {
     const opp = t.pvpTarget;
-    let def = getDef(opp);
-    if (d === 6) def = Math.max(0, def - 1);
-    const dmg = Math.max(1, atk - def);
-    opp.hp -= dmg;
+    const oppRoll = d6() + getDef(opp);
     p.enemy = null;
-    log("<strong>CORE PVP:</strong> "+p.name+" rolled "+d+" &rarr; <strong>"+dmg+" DMG</strong> to "+opp.name+"!");
-    applyMystOnHit(p, opp, false);
+    if (total > oppRoll) {
+      const diff = total - oppRoll;
+      opp.hp -= diff;
+      log("<strong>CORE PVP:</strong> "+p.name+" ("+total+") beat "+opp.name+" ("+oppRoll+") &rarr; <strong>"+diff+" DMG</strong>!");
+    } else {
+      log("<strong>CORE PVP:</strong> "+opp.name+" ("+oppRoll+") blocked "+p.name+" ("+total+")!");
+    }
     checkDeaths(); updateAll(); return;
   }
 
-  const dmg = Math.max(1, atk);
-  t.hp -= dmg;
-  log(p.name+" rolled <strong>"+d+"</strong> &rarr; dealt <strong>"+dmg+" DMG</strong> to "+t.name+"!");
-  applyMystOnHit(p, null, t === G.boss);
-
-  if (t === G.boss && G.boss.id === "oyamatsumi" && p.atkTier === 0) {
-    p.hp -= 2; log("<strong>Mountain Titan Reflect:</strong> "+p.name+" took 2 DMG (+0 Attack)!");
+  if (t === G.boss) {
+    if (G.boss.id === "oyamatsumi" && p.atk === 1) {
+      p.hp -= 1; log("<strong>Oyamatsumi Reflect:</strong> "+p.name+" took 1 DMG (+0 bonus ATK)!");
+    }
+    if (total >= t.target) {
+      t.hp -= 1;
+      log("<strong>HIT!</strong> "+p.name+" rolled "+roll+" + "+getAtk(p)+" = <strong>"+total+"</strong> vs Target "+t.target+"+ &rarr; <strong>1 Wound</strong> to "+t.name+"!");
+      if (t.hp <= 0) {
+        t.hp = 0; p.enemy = null; G.bossDead = true;
+        G.players.filter(function(x){ return x.alive && x.ring === 3; }).forEach(function(f) {
+          f.hp = Math.min(10, f.hp + 3);
+          if (G.mystPool.length) f.myst = G.mystPool.pop();
+        });
+        log("<strong>"+G.boss.name+" DEFEATED!</strong> Ring 4 unlocked, +3 HP &amp; Kami Relic!");
+      }
+    } else {
+      const taken = Math.max(1, t.dmg - getDef(p));
+      p.hp -= taken;
+      log("<strong>MISS!</strong> "+p.name+" rolled "+total+" vs Target "+t.target+"+ &rarr; took <strong>"+taken+" DMG</strong>!");
+    }
+    checkDeaths(); updateAll(); return;
   }
 
-  if (t.hp <= 0) {
-    t.hp = 0; p.enemy = null;
-    if (t === G.boss) {
-      G.bossDead = true;
-      const fighters = G.players.filter(function(x){ return x.alive && x.ring === 3; });
-      fighters.forEach(function(f) {
-        f.hp = Math.min(30, f.hp + 8);
-        if (G.mystPool.length) {
-          f.myst = G.mystPool.pop();
-          if (f.myst === "Eye") drawSabotage(f);
-        }
-      });
-      log("<strong>"+G.boss.name+" DEFEATED!</strong> Ring 4 unlocked, +8 HP &amp; Mystical Items!");
-    } else {
-      let gain = t.hard ? 2 : 1;
-      if (p.race === "Oni (orc)" && !p.jammed && t.hard) gain += 1;
-      p.res = Math.min(6, p.res + gain);
-      let msg = "Defeated "+t.name+" (+"+gain+" Res)";
-      if (Math.random() < 0.4) { drawSabotage(p); msg += " &amp; drew Sabotage Card!"; }
-      log(p.name+": "+msg);
+  p.enemy = null;
+  if (total >= t.target) {
+    let gain = t.hard ? 2 : 1;
+    if (p.race === "Oni (orc)" && t.hard) gain += 1;
+    p.res = Math.min(6, p.res + gain);
+    let msg = "<strong>VICTORY!</strong> Rolled "+roll+" + "+getAtk(p)+" = <strong>"+total+"</strong> vs "+t.target+"+ (+"+gain+" Res)";
+    if (roll === 6 && p.sabs.length < 2) {
+      const card = SABOTAGE_DECK[Math.floor(Math.random()*SABOTAGE_DECK.length)];
+      p.sabs.push(card); msg += " &amp; drew <strong>"+card+"</strong>!";
     }
+    log(p.name+": "+msg);
   } else {
-    if (t.tier === 1) p.snared = true;
-    if (t.tier === 2) p.extraTower += 1;
-    if (t.tier === 4 && p.ring < 4) p.ring++;
-
-    const def = getDef(p);
-    if (p.race === "Shinobi (shadow)" && !p.jammed && t !== G.boss && d6() < 4) {
-      log("<strong>"+p.name+" Stealth:</strong> Mob missed counter-attack (needed 4+)!");
-    } else if (t === G.boss && G.boss.id === "susanoo") {
-      const mate = G.players.find(function(x){ return x.alive && x.ring === 3 && x.id !== p.id; }) || p;
-      p.hp -= Math.max(1, 4 - def);
-      mate.hp -= Math.max(1, 4 - getDef(mate));
-      log("<strong>Susanoo Twin Tempest:</strong> Splits two 4-DMG storm strikes across "+p.name+" &amp; "+mate.name+"!");
+    if (p.race === "Shinobi (shadow)" && d6() >= 4) {
+      log("<strong>"+p.name+" Stealth:</strong> Rolled "+total+" vs "+t.target+"+, but dodged Fail DMG on 4+!");
     } else {
-      const taken = Math.max(1, t.dmg - def);
+      const taken = Math.max(1, t.dmg - getDef(p));
       p.hp -= taken;
-      log(t.name+" hits "+p.name+" for <strong>"+taken+" DMG</strong>!");
-      if (t === G.boss && G.boss.id === "kagutsuchi") {
-        p.hp -= 2; log("<strong>Kagutsuchi Burn:</strong> +2 extra fire DMG!");
-      }
+      log("<strong>FAILED!</strong> "+p.name+" rolled "+total+" vs "+t.target+"+ &rarr; took <strong>"+taken+" DMG</strong>!");
     }
   }
   checkDeaths(); updateAll();
 }
 
-function applyMystOnHit(p, opp, hitBoss) {
-  if (p.myst === "Totem" && p.totemHealed < 4) {
-    p.hp = Math.min(30, p.hp + 2); p.totemHealed += 2;
+function useClanSkill() {
+  const p = cur();
+  if (p.res < 1 || p.skillUsed || G.over) return;
+  p.res--; p.skillUsed = true;
+  if (p.race === "Kijin (golem)") {
+    p.ignoreTower = true; log("<strong>"+p.name+" (Aegis Guard):</strong> Ignores all Tower DMG this round!");
+  } else if (p.race === "Tengu (elf)") {
+    if (p.ring < 4) p.ring++;
+    log("<strong>"+p.name+" (Gale Dash):</strong> Surged into "+RINGS[p.ring]+"!");
+  } else if (p.race === "Oni (orc)") {
+    p.rageBonus = 3; log("<strong>"+p.name+" (Oni Rage):</strong> +3 Attack for next combat roll!");
+  } else if (p.race === "Shinobi (shadow)") {
+    if (p.enemy && !p.enemy.pvpTarget && p.enemy !== G.boss) {
+      p.enemy = null; log("<strong>"+p.name+" (Shadow Step):</strong> Slipped past Guardian without fighting!");
+    } else {
+      const opp = pickOpponent(p);
+      if (opp && opp.res > 0) { opp.res--; p.res++; log("<strong>"+p.name+" (Shadow Step):</strong> Stole 1 Resource Cube from "+opp.name+"!"); }
+    }
   }
-  if (p.myst === "Scythe") {
-    if (hitBoss) p.res = Math.min(6, p.res + 1);
-    else if (opp) { const st = Math.min(2, opp.res); opp.res -= st; p.res = Math.min(6, p.res + st); }
-  }
-}
-
-function drawSabotage(p) {
-  const cap = p.myst === "Eye" ? 2 : 1;
-  if (p.sabs.length >= cap) return;
-  p.sabs.push(SABOTAGE_DECK[Math.floor(Math.random()*SABOTAGE_DECK.length)]);
+  updateAll();
 }
 
 function playSabotage() {
@@ -580,129 +581,47 @@ function playSabotage() {
   const opp = pickOpponent(p);
   if (!p.sabs.length || !opp || p.ring === 5 || opp.ring === 5 || G.over) return;
   const card = p.sabs.shift();
-
-  if (opp.myst === "Cloak" && opp.ring <= 4) {
-    log("<strong>Cloak Immune!</strong> "+opp.name+" blocked "+card+" in Rings 1–4.");
-    updateAll(); return;
-  }
-
-  if (card === "Hook" || card === "Grease") {
-    opp.ring = Math.max(1, opp.ring - 1);
-    log("<strong>SABOTAGE ("+card+"):</strong> Displaced "+opp.name+" to "+RINGS[opp.ring]+"!");
-  } else if (card === "Trap") {
-    opp.trapped = true; log("<strong>SABOTAGE (Trap):</strong> "+opp.name+"'s next movement roll is halved!");
-  } else if (card === "Smoke") {
-    opp.extraTower += 2; log("<strong>SABOTAGE (Smoke):</strong> Towers deal +2 bonus DMG to "+opp.name+"!");
-  } else if (card === "Curse") {
-    opp.cursed = true; log("<strong>SABOTAGE (Curse):</strong> "+opp.name+" must move randomly next turn!");
-  } else if (card === "Bolt") {
-    opp.hp -= 4; log("<strong>SABOTAGE (Bolt):</strong> Dealt 4 flat DMG to "+opp.name+"!");
-  } else if (card === "Jammer") {
-    opp.jammed = true; log("<strong>SABOTAGE (Jammer):</strong> Disabled "+opp.name+"'s Racial Skills!");
-  } else if (card === "Flare") {
-    opp.enemy = JSON.parse(JSON.stringify(MOBS[2]));
-    log("<strong>SABOTAGE (Flare):</strong> Spawned Monoban (sentinel) onto "+opp.name+"!");
-  }
+  if (card.indexOf("Hook") === 0) { opp.ring = Math.max(1, opp.ring - 1); log("<strong>Hook:</strong> Pulled "+opp.name+" back to "+RINGS[opp.ring]+"!"); }
+  else if (card.indexOf("Bolt") === 0) { opp.hp -= 2; log("<strong>Bolt:</strong> Dealt 2 DMG to "+opp.name+"!"); }
+  else if (card.indexOf("Smoke") === 0) { opp.extraTower += 2; log("<strong>Smoke:</strong> Towers deal +2 DMG to "+opp.name+"!"); }
+  else { opp.enemy = JSON.parse(JSON.stringify(MOBS[2])); log("<strong>Flare:</strong> Spawned Monoban (sentinel) onto "+opp.name+"!"); }
   checkDeaths(); updateAll();
-}
-
-function useSkill1() {
-  const p = cur();
-  if (G.over || p.jammed || p.s1Turn || p.res < 1) return;
-  if ((p.race === "Tengu (elf)" || p.race === "Oni (orc)") && p.snared) return;
-  p.res--; p.s1Turn = true;
-  if (p.race === "Kijin (golem)") { p.bulwark = true; log("<strong>"+p.name+" (Bulwark):</strong> Halved Tower DMG this round!"); }
-  if (p.race === "Tengu (elf)") { if (p.ring < 4) p.ring++; log("<strong>"+p.name+" (Wind Walk):</strong> Surged forward!"); }
-  if (p.race === "Oni (orc)") { if (p.ring < 4) p.ring++; log("<strong>"+p.name+" (Charge):</strong> Charged inward!"); }
-  if (p.race === "Shinobi (shadow)") { p.focusOn = true; log("<strong>"+p.name+" (Phase Shift):</strong> Free pathing &amp; stealth advance ready!"); }
-  updateAll();
-}
-
-function useSkill2() {
-  const p = cur();
-  if (G.over || p.jammed || p.s2Cd > 0) return;
-  p.s2Cd = 2;
-  if (p.race === "Kijin (golem)" && p.enemy) {
-    p.enemy.hp = Math.max(0, p.enemy.hp - 3);
-    log("<strong>"+p.name+" (Seismic Slam):</strong> +3 DMG &amp; knocked target back!");
-    if (p.enemy.hp === 0) p.enemy = null;
-  } else if (p.race === "Tengu (elf)" && p.enemy && !p.enemy.pvpTarget) {
-    const dmg = Math.max(1, getAtk(p));
-    p.enemy.hp = Math.max(0, p.enemy.hp - dmg);
-    log("<strong>"+p.name+" (Eagle Eye):</strong> Ranged shot for "+dmg+" DMG with 0 counter-damage!");
-    if (p.enemy.hp === 0) p.enemy = null;
-  } else if (p.race === "Oni (orc)") {
-    p.berserk = true; p.hp -= 2;
-    log("<strong>"+p.name+" (Berserk):</strong> +4 Attack this turn (2 self-damage)!");
-  } else if (p.race === "Shinobi (shadow)" && p.enemy) {
-    p.enemy.hp = Math.max(0, p.enemy.hp - 3);
-    log("<strong>"+p.name+" (Backstab):</strong> Struck target for +3 bonus DMG!");
-    if (p.enemy.hp === 0) p.enemy = null;
-  }
-  checkDeaths(); updateAll();
-}
-
-function useSkill3() {
-  const p = cur();
-  const opp = pickOpponent(p);
-  if (G.over || p.jammed || p.s3Used) return;
-  if (p.race === "Kijin (golem)" && p.ring >= 4) {
-    p.s3Used = true; log("<strong>"+p.name+" (Core Link):</strong> +2 permanent Defense in Rings 4 &amp; 5!");
-  } else if (p.race === "Tengu (elf)" && p.ring <= 4) {
-    p.s3Used = true; p.hp = Math.min(30, p.hp + 12);
-    log("<strong>"+p.name+" (Nature's Grace):</strong> Restored +12 HP!");
-  } else if (p.race === "Oni (orc)" && opp) {
-    p.s3Used = true; const st = Math.min(2, opp.res); opp.res -= st; p.res = Math.min(6, p.res + st);
-    log("<strong>"+p.name+" (Thrill of the Hunt):</strong> Stole "+st+" Resource(s) from "+opp.name+"!");
-  } else if (p.race === "Shinobi (shadow)" && p.ring <= 4 && opp && opp.ring === p.ring) {
-    p.s3Used = true; p.redirect = true;
-    log("<strong>"+p.name+" (Shadow Sabotage):</strong> Redirecting Ring "+p.ring+" Tower DMG to "+opp.name+"!");
-  }
-  updateAll();
 }
 
 function useMystical() {
   const p = cur();
-  if (p.myst === "Warp" && p.warpCharges > 0 && p.ring < 4) {
-    p.warpCharges--; p.ring++;
-    log("<strong>Mystical Warp:</strong> Teleported into "+RINGS[p.ring]+"!");
+  if (p.myst && p.myst.indexOf("Warp") === 0 && !p.warpUsed && p.ring < 4) {
+    p.warpUsed = true; p.ring++;
+    log("<strong>Warp Relic:</strong> Teleported into "+RINGS[p.ring]+"!");
     updateAll();
   }
 }
 
 function healAction() {
   const p = cur();
-  if (p.res < 1 || p.hp >= 30 || p.healedTurn || G.over) return;
-  p.res--; p.healedTurn = true; p.hp = Math.min(30, p.hp + 4);
-  log(p.name+" spent 1 Resource to heal +4 HP."); updateAll();
+  if (p.res < 1 || p.hp >= 10 || p.healedTurn || G.over) return;
+  p.res--; p.healedTurn = true; p.hp = Math.min(10, p.hp + 3);
+  log(p.name+" spent 1 Cube to heal +3 HP."); updateAll();
 }
 
 function upgradeAction(kind) {
   const p = cur();
-  const cap = G.mode === "fast" ? 3 : 6;
-  const tier = kind === "wpn" ? p.atkTier : p.defTier;
-  const cost = tier >= 3 ? 2 : 1;
-  if (p.res < cost || p.ring < 2 || tier >= cap || G.over) return;
-  p.res -= cost;
-  if (kind === "wpn") p.atkTier++; else p.defTier++;
-  log(p.name+" upgraded "+(kind==="wpn"?"Attack":"Defense")+" to Tier +"+(tier+1)+"!");
+  if (p.res < 1 || p.ring < 2 || G.over) return;
+  if (kind === "atk" && p.atk < 4) { p.res--; p.atk++; log(p.name+" upgraded Attack to "+p.atk+"!"); }
+  if (kind === "def" && p.def < 3) { p.res--; p.def++; log(p.name+" upgraded Defense to "+p.def+"!"); }
   updateAll();
 }
 
 function endTurn() {
   const p = cur();
   if (!p.moved || p.enemy || G.over) return;
-  p.berserk = false; p.snared = false;
-  if (p.s2Cd > 0) p.s2Cd--;
-
+  p.rageBonus = 0;
   let nextIdx = -1;
   for (let i = G.turn + 1; i < G.players.length; i++) {
     if (G.players[i].alive) { nextIdx = i; break; }
   }
-
   if (nextIdx !== -1) {
-    G.turn = nextIdx;
-    prepTurn(cur());
+    G.turn = nextIdx; prepTurn(cur());
   } else {
     towerPhase();
   }
@@ -711,9 +630,7 @@ function endTurn() {
 }
 
 function prepTurn(p) {
-  p.moved = false; p.rerolled = false; p.healedTurn = false; p.s1Turn = false;
-  if (G.mode === "fast") p.focus = !p.cursed;
-  p.cursed = false;
+  p.moved = false; p.rerolled = false; p.healedTurn = false; p.skillUsed = false;
   log("--- <strong>"+p.name+" "+p.race+"'s Turn</strong> ---");
 }
 
@@ -722,42 +639,31 @@ function towerPhase() {
   if (!G.bossDead && G.boss.id === "raijin") {
     G.boss.rounds++;
     if (G.boss.rounds % 3 === 0) {
-      G.players.filter(function(x){ return x.alive && x.ring === 3; }).forEach(function(x){ x.hp -= 6; });
-      log("<strong>Raijin Thunder Cleave!</strong> Deals 6 lightning DMG to all Ring 3 fighters!");
+      G.players.filter(function(x){ return x.alive && x.ring === 3; }).forEach(function(x){ x.hp -= 2; });
+      log("<strong>Raijin Thunder Cleave!</strong> Deals 2 DMG to all Ring 3 fighters!");
     }
   }
-
   G.players.filter(function(x){ return x.alive; }).forEach(function(pl) {
     if (pl.ring === 3 && G.bossDead) return;
-    let dmg = TOWER_DMG[pl.ring] + pl.extraTower;
-    const defRed = Math.min(4, (pl.defTier || 0) * (G.mode === "fast" ? 2 : 1));
-    if (pl.ring <= 4) dmg = Math.max(1, dmg - defRed);
-    if (pl.myst === "Aegis") dmg = pl.ring === 5 ? 7 : Math.max(0, dmg - 3);
-    if (pl.race === "Kijin (golem)" && !pl.jammed) {
-      dmg = Math.max(1, dmg - 1);
-      if (pl.bulwark) dmg = Math.floor(dmg / 2);
-    }
-    if (pl.redirect) {
-      const target = G.players.find(function(x){ return x.alive && x.id !== pl.id && x.ring === pl.ring; });
-      if (target) { target.hp -= dmg; log("<strong>Shadow Sabotage:</strong> Redirected "+dmg+" Tower DMG to "+target.name+"!"); return; }
-    }
+    if (pl.ignoreTower) { log("&bull; "+pl.name+" ignored Tower fire with Aegis Guard!"); return; }
+    let dmg = TOWER_DMG[pl.ring] + pl.extraTower - getDef(pl);
+    if (pl.myst && pl.myst.indexOf("Aegis") === 0) dmg -= 2;
+    if (pl.race === "Kijin (golem)") dmg -= 1;
+    dmg = Math.max(1, dmg);
     pl.hp -= dmg;
     log("&bull; "+RINGS[pl.ring]+" Towers hit "+pl.name+" for <strong>"+dmg+" DMG</strong>.");
   });
-
-  G.players.forEach(function(pl){ pl.bulwark = false; pl.redirect = false; pl.extraTower = 0; pl.jammed = false; pl.totemHealed = 0; });
+  G.players.forEach(function(pl){ pl.ignoreTower = false; pl.extraTower = 0; });
   if (checkDeaths()) return;
 
   if (G.coreStarted && G.coreEntries < 2) {
     G.coreCountdown--;
     if (G.coreCountdown <= 0) {
-      G.over = true;
-      log("<strong style='color:var(--red);'>THE CORE COLLAPSES!</strong> 3-round timer expired—<strong>NO WINNER</strong>!");
+      G.over = true; log("<strong style='color:var(--red);'>THE CORE COLLAPSES!</strong> No winner!");
       updateAll(); return;
     }
     log("<strong style='color:var(--cyan);'>CORE COUNTDOWN:</strong> "+G.coreCountdown+" round(s) left!");
   }
-
   G.round++;
   G.turn = G.players.findIndex(function(x){ return x.alive; });
   if (G.turn !== -1) prepTurn(cur());
@@ -766,25 +672,20 @@ function towerPhase() {
 function checkDeaths() {
   G.players.forEach(function(p){ if (p.alive && p.hp <= 0) { p.hp = 0; p.alive = false; log("<strong>"+p.name+" was eliminated!</strong>"); } });
   const survivors = G.players.filter(function(x){ return x.alive; });
-  if (survivors.length === 0) {
-    G.over = true; log("<strong style='color:var(--red);'>NO SURVIVORS!</strong> No winner."); return true;
-  }
-  if (survivors.length === 1) {
-    G.over = true; log("<strong style='color:var(--gold);'>CHAMPION: "+survivors[0].name+" "+survivors[0].race+" WINS!</strong>"); return true;
-  }
+  if (survivors.length === 0) { G.over = true; log("<strong style='color:var(--red);'>NO SURVIVORS!</strong>"); return true; }
+  if (survivors.length === 1) { G.over = true; log("<strong style='color:var(--gold);'>CHAMPION: "+survivors[0].name+" "+survivors[0].race+" WINS!</strong>"); return true; }
   return false;
 }
 
 function runBotTurn() {
   const p = cur();
   if (G.over || !p.isBot) return;
-  if (p.focus && !p.cursed) p.focusOn = true;
   if (!p.moved) moveAction(p.ring < 2 && p.res < 2 ? "hard" : "normal");
   let safety = 0;
-  while (p.enemy && !G.over && safety < 10) { doAttack(); safety++; }
+  while (p.enemy && !G.over && safety < 6) { doAttack(); safety++; }
   if (!G.over) {
-    if (p.hp <= 14 && p.res >= 1 && !p.healedTurn) healAction();
-    if (p.res >= 1 && p.ring >= 2) upgradeAction(p.atkTier <= p.defTier ? "wpn" : "arm");
+    if (p.hp <= 5 && p.res >= 1 && !p.healedTurn) healAction();
+    if (p.res >= 1 && p.ring >= 2) upgradeAction(p.atk <= p.def ? "atk" : "def");
     if (p.sabs.length) playSabotage();
     endTurn();
   }
@@ -798,16 +699,16 @@ function updateAll() {
   grid.innerHTML = "";
   G.players.forEach(function(pl, idx) {
     const isAct = !G.over && G.turn === idx;
-    const mystTip = pl.myst ? (" | Relic: " + MYSTICAL_TIPS[pl.myst]) : "";
-    const cardTip = pl.race + " Passive — " + RACE_PASSIVES[pl.race] + mystTip;
+    const tip = pl.race + " — " + CLAN_INFO[pl.race].passive;
+    const sp = SPRITES[pl.race];
     grid.innerHTML +=
-      '<div class="p-box '+(isAct?'active':'')+' '+(!pl.alive?'dead':'')+'" data-tip="'+cardTip+'">' +
-      '<div class="portrait">'+ART[pl.race]+'</div>' +
+      '<div class="p-box '+(isAct?'active':'')+' '+(!pl.alive?'dead':'')+'" data-tip="'+tip+'">' +
+      '<div class="portrait '+sp.quad+'" style="background-image:url(\''+sp.sheet+'\');"></div>' +
       '<div style="flex:1;">' +
-      '<div style="display:flex;justify-content:space-between;"><strong style="color:'+pl.color+';">'+pl.name+' '+pl.race+'</strong><span class="tag">'+pl.hp+'/30</span></div>' +
-      'ATK: <strong>'+getAtk(pl)+'</strong> (+'+pl.atkTier+') | DEF: <strong>'+getDef(pl)+'</strong> (+'+pl.defTier+')<br>' +
-      'Res: <strong>'+pl.res+'/6</strong> | '+RINGS[pl.ring].split(":")[0]+' (G'+pl.gate+')<br>' +
-      '<span style="color:var(--muted);">Item: '+(pl.myst||"None")+' | Sab: '+(pl.sabs.join(",")||"None")+'</span></div></div>';
+      '<div style="display:flex;justify-content:space-between;"><strong style="color:'+pl.color+';">'+pl.name+' '+pl.race+'</strong><span class="tag">'+pl.hp+'/10 HP</span></div>' +
+      'ATK: <strong>+'+getAtk(pl)+'</strong> | DEF: <strong>'+getDef(pl)+'</strong> | Res: <strong>'+pl.res+'</strong><br>' +
+      RINGS[pl.ring].split(":")[0]+' (Gate '+pl.gate+')<br>' +
+      '<span style="color:var(--muted);">Relic: '+(pl.myst||"None")+' | Sab: '+(pl.sabs.length||0)+'</span></div></div>';
 
     const tok = document.getElementById("tok_"+pl.id);
     if (tok) {
@@ -820,9 +721,9 @@ function updateAll() {
     }
   });
 
-  document.getElementById("bossArt").innerHTML = ART[G.boss.id];
+  applySprite(document.getElementById("bossArt"), G.boss.id);
   document.getElementById("bossName").textContent = G.bossDead ? G.boss.name+" — DEFEATED" : "Ring 3 Boss: "+G.boss.name;
-  document.getElementById("bossHp").textContent = G.boss.hp+" / "+G.boss.maxHp+" HP";
+  document.getElementById("bossHp").textContent = G.boss.hp+" / "+G.boss.maxHp+" HP (Target "+G.boss.target+"+)";
   document.getElementById("bossDesc").textContent = G.boss.desc;
   document.getElementById("bossFill").style.width = (G.boss.hp / G.boss.maxHp * 100) + "%";
 
@@ -835,112 +736,46 @@ function updateAll() {
   const mb = document.getElementById("mobBox");
   if (p.enemy && !G.over) {
     mb.style.display = "flex";
-    document.getElementById("mobArt").innerHTML = ART[p.enemy.art || p.enemy.id] || ART.mob1;
+    applySprite(document.getElementById("mobArt"), p.enemy.art || p.enemy.id);
     document.getElementById("mobTitle").textContent = p.enemy.name;
-    document.getElementById("mobStats").textContent = p.enemy.hp+"/"+p.enemy.maxHp+" HP | "+p.enemy.dmg+" ATK";
+    document.getElementById("mobStats").textContent = "Target: " + p.enemy.target + "+ | Fail DMG: " + p.enemy.dmg;
     document.getElementById("mobTrait").textContent = p.enemy.trait;
-    document.getElementById("mobFill").style.width = (p.enemy.hp / p.enemy.maxHp * 100) + "%";
   } else mb.style.display = "none";
 
-  const bFarm = document.getElementById("bFarm");
-  bFarm.disabled = L || p.moved || !!p.enemy || p.ring === 5;
-  bFarm.setAttribute("data-tip", "Stay in " + RINGS[p.ring] + " to fight a Mob and farm Resources without advancing inward.");
-
-  const bNorm = document.getElementById("bNorm");
-  bNorm.disabled = L || p.moved || !!p.enemy;
-  bNorm.setAttribute("data-tip", p.ring === 3 && !G.bossDead
-    ? "Engage the Ring 3 Boss (requires at least 2 players in Ring 3)."
-    : "Roll movement dice to advance 1 Ring inward along safer standard paths.");
-
-  const bHard = document.getElementById("bHard");
-  bHard.disabled = L || p.moved || !!p.enemy || p.ring >= 4;
-  bHard.setAttribute("data-tip", "Take a risky shortcut inward: Mob gains +2 HP and +1 ATK, but awards +1 bonus Resource.");
+  document.getElementById("bFarm").disabled = L || p.moved || !!p.enemy || p.ring === 5;
+  document.getElementById("bNorm").disabled = L || p.moved || !!p.enemy;
+  document.getElementById("bHard").disabled = L || p.moved || !!p.enemy || p.ring >= 4;
 
   const bf = document.getElementById("bFocus");
-  bf.style.display = G.mode === "fast" ? "inline-block" : "none";
-  bf.disabled = L || !p.focus || p.moved || p.cursed;
-  bf.textContent = p.focusOn ? "Focus Primed ✓" : "Use Focus Token";
-  bf.setAttribute("data-tip", "Prime your Focus Token before moving to guarantee inward advancement.");
+  bf.disabled = L || p.res < 1 || p.moved || p.freePath;
+  bf.textContent = p.freePath ? "Free Path Primed ✓" : "Spend 1 Cube: Free Path";
 
   const br = document.getElementById("bReroll");
-  br.style.display = (p.race === "Tengu (elf)" || p.myst === "Hourglass") ? "inline-block" : "none";
-  br.disabled = L || p.jammed || p.rerolled || !p.moved;
-  br.setAttribute("data-tip", p.race === "Tengu (elf)"
-    ? "Tengu (elf) Agile Passive: Reroll your movement die once per turn for free."
-    : "Hourglass Relic: Spend 1 Resource to reroll your movement die once per round.");
+  br.style.display = p.race === "Tengu (elf)" ? "inline-block" : "none";
+  br.disabled = L || p.rerolled || !p.moved;
 
-  const bAtk = document.getElementById("bAtk");
-  bAtk.disabled = L || !p.enemy;
-  bAtk.setAttribute("data-tip", p.enemy
-    ? "Engage " + p.enemy.name + ": deals (" + getAtk(p) + " ATK + 1d6 Mod) minus target Defense."
-    : "Move first to encounter a Mob, Boss, or Core PvP rival.");
+  document.getElementById("bAtk").disabled = L || !p.enemy;
 
-  const rt = RACE_TIPS[p.race];
-  const bs1 = document.getElementById("bS1");
-  bs1.textContent = rt.s1[0];
-  bs1.setAttribute("data-tip", rt.s1[1]);
-  bs1.disabled = L || p.jammed || p.s1Turn || p.res < 1;
-
-  const bs2 = document.getElementById("bS2");
-  bs2.textContent = rt.s2[0] + (p.s2Cd > 0 ? " [" + p.s2Cd + "]" : "");
-  bs2.setAttribute("data-tip", rt.s2[1]);
-  bs2.disabled = L || p.jammed || p.s2Cd > 0 || (p.race !== "Oni (orc)" && !p.enemy);
-
-  const bs3 = document.getElementById("bS3");
-  bs3.textContent = rt.s3[0];
-  bs3.setAttribute("data-tip", rt.s3[1]);
-  bs3.disabled = L || p.jammed || p.s3Used;
+  const ci = CLAN_INFO[p.race];
+  const bs = document.getElementById("bSkill");
+  bs.textContent = ci.btn;
+  bs.setAttribute("data-tip", ci.tip);
+  bs.disabled = L || p.res < 1 || p.skillUsed;
 
   const bsab = document.getElementById("bSab");
   bsab.disabled = L || !p.sabs.length || p.ring === 5;
-  const heldSab = p.sabs.length ? p.sabs[0] : "";
-  if (heldSab) {
-    bsab.textContent = "Play " + heldSab;
-    bsab.setAttribute("data-tip", SABOTAGE_TIPS[heldSab] + " (Playable before entering Ring 5).");
-  } else {
-    bsab.textContent = "Play Sabotage";
-    bsab.setAttribute("data-tip", "No Sabotage Card held. Defeat Mobs or claim Eye to draw Sabotage Cards.");
-  }
+  bsab.textContent = p.sabs.length ? ("Play " + p.sabs[0].split(" ")[0]) : "Play Sabotage";
 
   const bm = document.getElementById("bMyst");
-  bm.style.display = (p.myst === "Warp" && p.warpCharges > 0) ? "inline-block" : "none";
+  bm.style.display = (p.myst && p.myst.indexOf("Warp") === 0 && !p.warpUsed) ? "inline-block" : "none";
   bm.disabled = L || p.ring >= 4;
-  bm.setAttribute("data-tip", "Mystical Warp (" + p.warpCharges + " charges left): Teleport 1 Ring inward.");
 
-  const cap = G.mode === "fast" ? 3 : 6;
-  const gainStep = G.mode === "fast" ? 2 : 1;
-  const wCost = p.atkTier >= 3 ? 2 : 1;
-  const aCost = p.defTier >= 3 ? 2 : 1;
-
-  const bHeal = document.getElementById("bHeal");
-  bHeal.disabled = L || p.res < 1 || p.hp >= 30 || p.healedTurn;
-  bHeal.setAttribute("data-tip", "Spend 1 Resource Card to restore +4 HP (once per turn).");
-
-  const bWpn = document.getElementById("bWpn");
-  bWpn.textContent = "+Attack (" + wCost + " Res)";
-  bWpn.setAttribute("data-tip", p.ring < 2
-    ? "Advance to Ring 2 or deeper to access Upgrade Camps for +Attack."
-    : "Spend " + wCost + " Resource(s) to permanently gain +" + gainStep + " Attack (Tier +" + p.atkTier + "/+" + cap + ").");
-  bWpn.disabled = L || p.ring < 2 || p.atkTier >= cap || p.res < wCost;
-
-  const bArm = document.getElementById("bArm");
-  bArm.textContent = "+Defense (" + aCost + " Res)";
-  bArm.setAttribute("data-tip", p.ring < 2
-    ? "Advance to Ring 2 or deeper to access Upgrade Camps for +Defense."
-    : "Spend " + aCost + " Resource(s) to permanently gain +" + gainStep + " Defense (Tier +" + p.defTier + "/+" + cap + ").");
-  bArm.disabled = L || p.ring < 2 || p.defTier >= cap || p.res < aCost;
-
-  const bEnd = document.getElementById("bEnd");
-  bEnd.disabled = L || !p.moved || !!p.enemy;
-  bEnd.setAttribute("data-tip", !p.moved
-    ? "Choose a movement action before ending your turn."
-    : (p.enemy ? "Defeat your active enemy before ending your turn." : "Finish your turn and pass to the next player."));
-
-  const bNew = document.getElementById("bNew");
-  bNew.style.display = G.over ? "inline-block" : "none";
-  bNew.setAttribute("data-tip", "Return to Match Setup to start a new game.");
+  document.getElementById("bHeal").disabled = L || p.res < 1 || p.hp >= 10 || p.healedTurn;
+  document.getElementById("bWpn").disabled = L || p.ring < 2 || p.atk >= 4 || p.res < 1;
+  document.getElementById("bArm").disabled = L || p.ring < 2 || p.def >= 3 || p.res < 1;
+  document.getElementById("bEnd").disabled = L || !p.moved || !!p.enemy;
+  document.getElementById("bNew").style.display = G.over ? "inline-block" : "none";
 }
 </script>
 </body>
 </html>
-
