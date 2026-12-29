@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The Road to the Core — v2.2</title>
+<title>The Road to the Core — v2.3 Japanese Mythology Edition</title>
 <style>
   :root {
     --bg:#0b0f19; --panel:#151d2e; --card:#101624; --border:#2a3752;
@@ -15,19 +15,21 @@
   h1 { margin:0 0 2px; color:var(--gold); text-transform:uppercase; font-size:1.35rem; letter-spacing:1px; }
   .sub { color:var(--muted); font-size:0.82rem; margin-bottom:12px; text-align:center; }
   .panel { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:14px; }
-  .layout { display:grid; grid-template-columns:390px 1fr; gap:14px; max-width:1200px; width:100%; }
+  .layout { display:grid; grid-template-columns:390px 1fr; gap:14px; max-width:1220px; width:100%; }
   @media (max-width:920px) { .layout { grid-template-columns:1fr; } }
   .board-wrap { position:relative; width:100%; aspect-ratio:1/1; border-radius:8px; overflow:hidden; border:2px solid var(--border); background:#070a12; }
   .board-wrap img, .board-wrap svg { width:100%; height:100%; display:block; object-fit:cover; }
   .tok { position:absolute; width:22px; height:22px; border-radius:50%; border:2px solid #000; transform:translate(-50%,-50%); transition:0.35s; display:flex; align-items:center; justify-content:center; font-size:0.65rem; font-weight:900; color:#000; z-index:5; }
-  .roster { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:7px; margin-bottom:10px; }
-  .p-box { position:relative; background:var(--card); border:2px solid var(--border); border-radius:7px; padding:7px; font-size:0.75rem; line-height:1.35; }
+  .roster { display:grid; grid-template-columns:repeat(auto-fit,minmax(195px,1fr)); gap:7px; margin-bottom:10px; }
+  .p-box { position:relative; background:var(--card); border:2px solid var(--border); border-radius:7px; padding:7px; font-size:0.74rem; line-height:1.35; display:flex; gap:8px; align-items:center; }
   .p-box.active { border-color:var(--gold); box-shadow:0 0 8px rgba(247,201,72,0.25); }
   .p-box.dead { opacity:0.45; }
-  .boss-bar { background:#23111a; border:1px solid #991b1b; border-radius:8px; padding:8px 10px; margin-bottom:8px; font-size:0.8rem; }
+  .portrait { width:44px; height:44px; border-radius:8px; border:1px solid #334155; background:#090d16; flex-shrink:0; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+  .portrait-lg { width:54px; height:54px; border-radius:8px; border:1px solid #475569; background:#090d16; flex-shrink:0; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+  .boss-bar { background:#23111a; border:1px solid #991b1b; border-radius:8px; padding:8px 10px; margin-bottom:8px; font-size:0.8rem; display:flex; gap:10px; align-items:center; }
   .bar-bg { width:100%; height:9px; background:#090d16; border-radius:5px; overflow:hidden; margin-top:4px; }
   .bar-fill { height:100%; background:linear-gradient(90deg,#dc2626,#f59e0b); transition:0.25s; }
-  .mob-box { display:none; background:#1c1229; border:2px solid #7e22ce; border-radius:8px; padding:9px; margin-bottom:8px; font-size:0.82rem; }
+  .mob-box { display:none; background:#1c1229; border:2px solid #7e22ce; border-radius:8px; padding:9px; margin-bottom:8px; font-size:0.82rem; gap:10px; align-items:center; }
   .btn-group { display:flex; flex-wrap:wrap; gap:6px; margin:7px 0; }
   button { position:relative; background:#24314a; color:#fff; border:1px solid #3c4f73; padding:7px 11px; border-radius:6px; cursor:pointer; font-weight:600; font-size:0.78rem; }
   button:hover:not(:disabled) { border-color:var(--gold); background:#314263; }
@@ -49,10 +51,10 @@
     border:5px solid transparent; border-top-color:var(--gold); z-index:61; pointer-events:none;
   }
 
-  .log { background:#070a12; border:1px solid var(--border); border-radius:6px; height:175px; overflow-y:auto; padding:9px; font-size:0.8rem; line-height:1.45; }
+  .log { background:#070a12; border:1px solid var(--border); border-radius:6px; height:170px; overflow-y:auto; padding:9px; font-size:0.8rem; line-height:1.45; }
   .log div { margin-bottom:4px; border-bottom:1px solid #141c2e; padding-bottom:2px; }
   .setup-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:8px 0; }
-  .slot-box { background:#101624; border:1px solid var(--border); padding:8px; border-radius:6px; }
+  .slot-box { background:#101624; border:1px solid var(--border); padding:8px; border-radius:6px; display:flex; gap:8px; align-items:center; }
   select { background:#0b0f19; color:#fff; border:1px solid var(--border); padding:6px 8px; border-radius:5px; font-size:0.82rem; }
   .tag { display:inline-block; padding:1px 5px; border-radius:4px; background:#1e293b; color:var(--gold); font-weight:700; font-size:0.7rem; }
 </style>
@@ -60,16 +62,16 @@
 <body>
 
 <h1>The Road to the Core</h1>
-<div class="sub">v2.2 Balanced Edition &bull; Kijin (golem), Tengu (elf), Oni (orc), Shinobi (shadow) &bull; Hover Any Button for Details</div>
+<div class="sub">v2.3 Illustrated Edition &bull; Kijin (golem), Tengu (elf), Oni (orc), Shinobi (shadow) &bull; Hover Any Button or Card</div>
 
-<div id="setupView" class="panel" style="max-width:680px; width:100%;">
+<div id="setupView" class="panel" style="max-width:700px; width:100%;">
   <h2 style="margin-top:0; color:var(--gold); font-size:1.1rem;">Match Setup (2–8 Players)</h2>
   <div class="setup-grid">
     <div data-tip="Fast-Play caps upgrades at +3 (+2/tier) with 1 Focus Token/turn. Standard caps at +6 (+1/tier) with 2d6 doubles free movement.">
       <label style="font-size:0.78rem; color:var(--muted);">Game Mode</label><br>
       <select id="cfgMode" style="width:100%; margin-top:4px;">
         <option value="fast">Streamlined Fast-Play (+3 Cap, +2/Tier, 1 Focus Token)</option>
-        <option value="standard">Standard Mode v2.2 (+6 Cap, 2d6 Doubles Free Move)</option>
+        <option value="standard">Standard Mode v2.3 (+6 Cap, 2d6 Doubles Free Move)</option>
       </select>
     </div>
     <div data-tip="Choose 2 to 8 players. Slots 3–8 default to AI Bots.">
@@ -85,36 +87,7 @@
     </div>
   </div>
 
-  <div id="playerSlots" class="setup-grid" style="margin-top:10px;">
-    <div class="slot-box" data-tip="Configure Player 1.">
-      <strong style="color:#f7c948; font-size:0.82rem;">Player 1</strong>
-      <div style="display:flex; gap:5px; margin-top:5px;">
-        <select id="race_0" style="flex:1;"><option value="Kijin (golem)" selected>Kijin (golem)</option><option value="Tengu (elf)">Tengu (elf)</option><option value="Oni (orc)">Oni (orc)</option><option value="Shinobi (shadow)">Shinobi (shadow)</option></select>
-        <select id="ctrl_0"><option value="human" selected>Human</option><option value="bot">AI Bot</option></select>
-      </div>
-    </div>
-    <div class="slot-box" data-tip="Configure Player 2.">
-      <strong style="color:#38bdf8; font-size:0.82rem;">Player 2</strong>
-      <div style="display:flex; gap:5px; margin-top:5px;">
-        <select id="race_1" style="flex:1;"><option value="Kijin (golem)">Kijin (golem)</option><option value="Tengu (elf)" selected>Tengu (elf)</option><option value="Oni (orc)">Oni (orc)</option><option value="Shinobi (shadow)">Shinobi (shadow)</option></select>
-        <select id="ctrl_1"><option value="human" selected>Human</option><option value="bot">AI Bot</option></select>
-      </div>
-    </div>
-    <div class="slot-box" data-tip="Configure Player 3.">
-      <strong style="color:#22c55e; font-size:0.82rem;">Player 3</strong>
-      <div style="display:flex; gap:5px; margin-top:5px;">
-        <select id="race_2" style="flex:1;"><option value="Kijin (golem)">Kijin (golem)</option><option value="Tengu (elf)">Tengu (elf)</option><option value="Oni (orc)" selected>Oni (orc)</option><option value="Shinobi (shadow)">Shinobi (shadow)</option></select>
-        <select id="ctrl_2"><option value="human">Human</option><option value="bot" selected>AI Bot</option></select>
-      </div>
-    </div>
-    <div class="slot-box" data-tip="Configure Player 4.">
-      <strong style="color:#f43f5e; font-size:0.82rem;">Player 4</strong>
-      <div style="display:flex; gap:5px; margin-top:5px;">
-        <select id="race_3" style="flex:1;"><option value="Kijin (golem)">Kijin (golem)</option><option value="Tengu (elf)">Tengu (elf)</option><option value="Oni (orc)">Oni (orc)</option><option value="Shinobi (shadow)" selected>Shinobi (shadow)</option></select>
-        <select id="ctrl_3"><option value="human">Human</option><option value="bot" selected>AI Bot</option></select>
-      </div>
-    </div>
-  </div>
+  <div id="playerSlots" class="setup-grid" style="margin-top:10px;"></div>
 
   <button type="button" class="gold" style="width:100%; padding:10px; margin-top:10px; font-size:0.9rem;" onclick="launchGame()" data-tip="Assigns Outer Rim Gates (1–8), summons a Ring 3 Kami Boss, and starts Round 1.">
     Roll Starting Gates (1–8) &amp; Start Match
@@ -152,23 +125,29 @@
     <div class="roster" id="rosterGrid"></div>
 
     <div class="boss-bar">
-      <div style="display:flex; justify-content:space-between;">
-        <strong id="bossName" style="color:#fca5a5;">Kami Boss</strong>
-        <span id="bossHp" style="color:var(--gold); font-weight:700;">48 / 48 HP</span>
+      <div class="portrait-lg" id="bossArt"></div>
+      <div style="flex:1;">
+        <div style="display:flex; justify-content:space-between;">
+          <strong id="bossName" style="color:#fca5a5;">Kami Boss</strong>
+          <span id="bossHp" style="color:var(--gold); font-weight:700;">48 / 48 HP</span>
+        </div>
+        <div id="bossDesc" style="font-size:0.73rem; color:var(--muted); margin-top:2px;"></div>
+        <div class="bar-bg"><div class="bar-fill" id="bossFill" style="width:100%;"></div></div>
       </div>
-      <div id="bossDesc" style="font-size:0.73rem; color:var(--muted); margin-top:2px;"></div>
-      <div class="bar-bg"><div class="bar-fill" id="bossFill" style="width:100%;"></div></div>
     </div>
 
     <div id="statusBar" style="background:#0d1320; border:1px solid var(--border); border-radius:6px; padding:7px 9px; margin-bottom:8px; font-size:0.82rem;"></div>
 
     <div class="mob-box" id="mobBox">
-      <div style="display:flex; justify-content:space-between;">
-        <strong id="mobTitle" style="color:#e9d5ff;">Mob</strong>
-        <span id="mobStats" style="color:var(--gold); font-weight:700;"></span>
+      <div class="portrait-lg" id="mobArt"></div>
+      <div style="flex:1;">
+        <div style="display:flex; justify-content:space-between;">
+          <strong id="mobTitle" style="color:#e9d5ff;">Mob</strong>
+          <span id="mobStats" style="color:var(--gold); font-weight:700;"></span>
+        </div>
+        <div id="mobTrait" style="font-size:0.74rem; color:var(--muted); margin-top:2px;"></div>
+        <div class="bar-bg"><div class="bar-fill" id="mobFill" style="width:100%;"></div></div>
       </div>
-      <div id="mobTrait" style="font-size:0.74rem; color:var(--muted); margin-top:2px;"></div>
-      <div class="bar-bg"><div class="bar-fill" id="mobFill" style="width:100%;"></div></div>
     </div>
 
     <div class="btn-group">
@@ -205,6 +184,22 @@ const COLORS = ["#f7c948","#38bdf8","#22c55e","#f43f5e","#c084fc","#fb923c","#2d
 const RACES = ["Kijin (golem)","Tengu (elf)","Oni (orc)","Shinobi (shadow)"];
 const TOWER_DMG = [0,1,2,4,7,10];
 const RINGS = ["","Ring 1: Outer Rim","Ring 2: The Thicket","Ring 3: The Wall","Ring 4: The Void","Ring 5: The Core"];
+
+/* Custom Illustrated SVG Portraits for Races, Kami Bosses & Mobs */
+const ART = {
+  "Kijin (golem)": '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#1e293b"/><polygon points="32,8 50,20 46,52 18,52 14,20" fill="#64748b" stroke="#cbd5e1" stroke-width="2"/><rect x="21" y="24" width="8" height="4" fill="#38bdf8"/><rect x="35" y="24" width="8" height="4" fill="#38bdf8"/><path d="M22 38h20v6H22z" fill="#334155"/><circle cx="32" cy="14" r="3" fill="#f7c948"/></svg>',
+  "Tengu (elf)": '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#064e3b"/><path d="M10 24 Q32 8 54 24 L46 34 Q32 22 18 34 Z" fill="#10b981"/><circle cx="32" cy="34" r="14" fill="#fde68a"/><polygon points="32,33 44,37 32,40" fill="#ef4444"/><circle cx="27" cy="31" r="2.2" fill="#0f172a"/><circle cx="37" cy="31" r="2.2" fill="#0f172a"/><rect x="24" y="16" width="16" height="6" rx="2" fill="#111827"/></svg>',
+  "Oni (orc)": '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#450a0a"/><path d="M16 24 L12 10 L24 20 Z M48 24 L52 10 L40 20 Z" fill="#fef08a"/><circle cx="32" cy="35" r="16" fill="#dc2626"/><circle cx="26" cy="32" r="2.5" fill="#fef08a"/><circle cx="38" cy="32" r="2.5" fill="#fef08a"/><path d="M22 43 Q32 39 42 43" stroke="#111827" stroke-width="3" fill="none"/><polygon points="24,43 26,38 28,43" fill="#fff"/><polygon points="36,43 38,38 40,43" fill="#fff"/></svg>',
+  "Shinobi (shadow)": '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#1e1b4b"/><circle cx="32" cy="32" r="17" fill="#312e81"/><path d="M16 26 H48 V36 H16 Z" fill="#0f172a"/><rect x="20" y="28" width="24" height="6" rx="3" fill="#c084fc"/><circle cx="26" cy="31" r="2" fill="#fff"/><circle cx="38" cy="31" r="2" fill="#fff"/><path d="M14 24 L50 24" stroke="#ef4444" stroke-width="2.5"/></svg>',
+  raijin: '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#172554"/><circle cx="32" cy="32" r="22" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="6 4"/><circle cx="32" cy="34" r="13" fill="#3b82f6"/><polygon points="30,14 24,30 32,30 28,48 42,28 33,28" fill="#fef08a"/></svg>',
+  kagutsuchi: '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#450a0a"/><path d="M32 8 C46 22 50 36 32 54 C14 36 18 22 32 8 Z" fill="#ea580c"/><path d="M32 18 C40 28 42 38 32 50 C22 38 24 28 32 18 Z" fill="#facc15"/><circle cx="27" cy="34" r="2" fill="#000"/><circle cx="37" cy="34" r="2" fill="#000"/></svg>',
+  susanoo: '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#083344"/><path d="M12 42 Q22 18 32 42 Q42 18 52 42" stroke="#22d3ee" stroke-width="4" fill="none"/><path d="M14 50 Q32 34 50 50" stroke="#38bdf8" stroke-width="3" fill="none"/><circle cx="32" cy="22" r="6" fill="#bae6fd"/></svg>',
+  oyamatsumi: '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#1c1917"/><polygon points="32,10 54,50 10,50" fill="#57534e" stroke="#a8a29e" stroke-width="2"/><polygon points="32,10 41,26 32,22 23,26" fill="#e7e5e4"/><rect x="24" y="34" width="16" height="6" fill="#f59e0b"/></svg>',
+  mob1: '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#1e293b"/><path d="M14 36 L32 20 L50 36 Z" fill="#d97706"/><circle cx="32" cy="40" r="10" fill="#94a3b8"/><line x1="48" y1="12" x2="48" y2="54" stroke="#e2e8f0" stroke-width="2.5"/></svg>',
+  mob2: '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#1e1b4b"/><rect x="22" y="14" width="20" height="38" fill="#475569" stroke="#94a3b8" stroke-width="2"/><polygon points="18,14 46,14 32,6" fill="#ef4444"/><circle cx="32" cy="26" r="4" fill="#facc15"/></svg>',
+  mob3: '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#31102f"/><path d="M16 18 L32 10 L48 18 L44 48 L20 48 Z" fill="#991b1b" stroke="#f7c948" stroke-width="2"/><path d="M22 14 L14 8 M42 14 L50 8" stroke="#f7c948" stroke-width="3"/><rect x="23" y="26" width="18" height="5" fill="#0f172a"/></svg>',
+  mob4: '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#090d16"/><circle cx="32" cy="30" r="16" fill="#581c87" stroke="#c084fc" stroke-width="2"/><circle cx="26" cy="28" r="3" fill="#f43f5e"/><circle cx="38" cy="28" r="3" fill="#f43f5e"/><path d="M20 44 L24 54 L32 46 L40 54 L44 44" fill="#7e22ce"/></svg>'
+};
 
 const RACE_PASSIVES = {
   "Kijin (golem)": "Tower Resistance: Take -1 DMG from all Towers (min 1).",
@@ -244,7 +239,7 @@ const SABOTAGE_TIPS = {
   Bolt: "Bolt: Deal 4 flat damage (ignores Defense) to target rival.",
   Grease: "Grease: Push target rival 1 Ring outward along connected paths.",
   Jammer: "Jammer: Disable target rival's Racial Passive and Skills until next turn.",
-  Flare: "Flare: Spawn a Lvl 2 Sentinel (10 HP, 4 ATK) onto target rival."
+  Flare: "Flare: Spawn a Monoban (sentinel) directly onto target rival."
 };
 
 const MYSTICAL_TIPS = {
@@ -266,10 +261,10 @@ const BOSSES = [
 ];
 
 const MOBS = {
-  1:{ name:"Lvl 1: Scout", hp:6, maxHp:6, dmg:2, trait:"Snare: Blocks Wind Walk or Charge next turn." },
-  2:{ name:"Lvl 2: Sentinel", hp:10, maxHp:10, dmg:4, trait:"Beacon: Nearest Tower deals +1 DMG this round." },
-  3:{ name:"Lvl 3: Elite Guard", hp:15, maxHp:15, dmg:6, trait:"Armored: -1 DMG from +0 Attack." },
-  4:{ name:"Lvl 4: Void Stalker", hp:20, maxHp:20, dmg:8, trait:"Gravity Pull: Pulls inward if not killed in 1 turn." }
+  1:{ tier:1, art:"mob1", name:"Lvl 1: Ashigaru (scout)", hp:6, maxHp:6, dmg:2, trait:"Snare: Blocks Wind Walk or Charge next turn." },
+  2:{ tier:2, art:"mob2", name:"Lvl 2: Monoban (sentinel)", hp:10, maxHp:10, dmg:4, trait:"Beacon: Nearest Tower deals +1 DMG this round." },
+  3:{ tier:3, art:"mob3", name:"Lvl 3: Hatamoto (elite guard)", hp:15, maxHp:15, dmg:6, trait:"Armored: -1 DMG from +0 Attack." },
+  4:{ tier:4, art:"mob4", name:"Lvl 4: Yokai (void stalker)", hp:20, maxHp:20, dmg:8, trait:"Gravity Pull: Pulls inward if not killed in 1 turn." }
 };
 
 const SABOTAGE_DECK = ["Hook","Trap","Smoke","Curse","Bolt","Grease","Jammer","Flare"];
@@ -283,27 +278,37 @@ function log(m) {
   b.innerHTML = "<div>"+m+"</div>"+b.innerHTML;
 }
 
+function updateSlotPreview(idx) {
+  const r = document.getElementById("race_"+idx).value;
+  const el = document.getElementById("slotArt_"+idx);
+  if (el) el.innerHTML = ART[r];
+}
+
 function renderSetupSlots() {
   const n = parseInt(document.getElementById("cfgCount").value, 10);
   const box = document.getElementById("playerSlots");
   box.innerHTML = "";
   for (let i=0; i<n; i++) {
     const isBot = i >= 2 ? "selected" : "";
+    const defRace = RACES[i % 4];
     let opts = "";
     for (let ri=0; ri<RACES.length; ri++) {
       opts += '<option value="'+RACES[ri]+'" '+(ri===i%4?'selected':'')+'>'+RACES[ri]+'</option>';
     }
     box.innerHTML +=
       '<div class="slot-box" data-tip="Configure Player '+(i+1)+'.">' +
+      '<div class="portrait" id="slotArt_'+i+'">'+ART[defRace]+'</div>' +
+      '<div style="flex:1;">' +
       '<strong style="color:'+COLORS[i]+'; font-size:0.82rem;">Player '+(i+1)+'</strong>' +
       '<div style="display:flex; gap:5px; margin-top:5px;">' +
-      '<select id="race_'+i+'" style="flex:1;">' + opts + '</select>' +
+      '<select id="race_'+i+'" style="flex:1;" onchange="updateSlotPreview('+i+')">' + opts + '</select>' +
       '<select id="ctrl_'+i+'">' +
       '<option value="human">Human</option>' +
       '<option value="bot" '+isBot+'>AI Bot</option>' +
-      '</select></div></div>';
+      '</select></div></div></div>';
   }
 }
+renderSetupSlots();
 
 function backToSetup() {
   document.getElementById("gameView").style.display = "none";
@@ -346,7 +351,7 @@ function launchGame() {
   document.getElementById("gameView").style.display = "grid";
   document.getElementById("logBox").innerHTML = "";
   renderTokens();
-  log("<strong>Match Started ("+(mode==="fast"?"Fast-Play":"Standard v2.2")+")!</strong> Boss: <strong>"+boss.name+"</strong>!");
+  log("<strong>Match Started ("+(mode==="fast"?"Fast-Play":"Standard v2.3")+")!</strong> Kami Boss: <strong>"+boss.name+"</strong>!");
   updateAll();
   if (cur().isBot) setTimeout(runBotTurn, 600);
 }
@@ -434,7 +439,7 @@ function moveAction(mode) {
         log("<strong>"+p.name+"</strong> reached Boss Arena! Waiting for a 2nd player in Ring 3.");
       } else {
         p.enemy = G.boss;
-        log("<strong>2-PLAYER BOSS FIGHT!</strong> "+p.name+" engages <strong>"+G.boss.name+"</strong>!");
+        log("<strong>2-PLAYER KAMI BOSS FIGHT!</strong> "+p.name+" engages <strong>"+G.boss.name+"</strong>!");
         updateAll(); return;
       }
     } else {
@@ -453,7 +458,7 @@ function moveAction(mode) {
       }
       const rivalInCore = G.players.find(function(x){ return x.alive && x.id !== p.id && x.ring === 5; });
       if (rivalInCore) {
-        p.enemy = { name:rivalInCore.name+" ("+rivalInCore.race+")", hp:rivalInCore.hp, maxHp:30, dmg:getAtk(rivalInCore), trait:"Core 1v1 PvP Opponent!", pvpTarget:rivalInCore };
+        p.enemy = { art:rivalInCore.race, name:rivalInCore.name+" "+rivalInCore.race, hp:rivalInCore.hp, maxHp:30, dmg:getAtk(rivalInCore), trait:"Core 1v1 PvP Opponent!", pvpTarget:rivalInCore };
       }
       updateAll(); return;
     } else {
@@ -462,7 +467,7 @@ function moveAction(mode) {
   } else if (p.ring === 5) {
     const rivalInCore = G.players.find(function(x){ return x.alive && x.id !== p.id && x.ring === 5; });
     if (rivalInCore) {
-      p.enemy = { name:rivalInCore.name+" ("+rivalInCore.race+")", hp:rivalInCore.hp, maxHp:30, dmg:getAtk(rivalInCore), trait:"Core 1v1 PvP Opponent!", pvpTarget:rivalInCore };
+      p.enemy = { art:rivalInCore.race, name:rivalInCore.name+" "+rivalInCore.race, hp:rivalInCore.hp, maxHp:30, dmg:getAtk(rivalInCore), trait:"Core 1v1 PvP Opponent!", pvpTarget:rivalInCore };
       updateAll(); return;
     }
   }
@@ -489,7 +494,7 @@ function doAttack() {
   let atk = getAtk(p) + mod;
 
   if (!t.pvpTarget) {
-    if (t.name.indexOf("Lvl 3") === 0 && p.atkTier === 0) atk -= 1;
+    if (t.tier === 3 && p.atkTier === 0) atk -= 1;
     if (t === G.boss && G.boss.id === "oyamatsumi" && !p.berserk) atk -= 1;
   }
 
@@ -536,9 +541,9 @@ function doAttack() {
       log(p.name+": "+msg);
     }
   } else {
-    if (t.name.indexOf("Lvl 1") === 0) p.snared = true;
-    if (t.name.indexOf("Lvl 2") === 0) p.extraTower += 1;
-    if (t.name.indexOf("Lvl 4") === 0 && p.ring < 4) p.ring++;
+    if (t.tier === 1) p.snared = true;
+    if (t.tier === 2) p.extraTower += 1;
+    if (t.tier === 4 && p.ring < 4) p.ring++;
 
     const def = getDef(p);
     if (p.race === "Shinobi (shadow)" && !p.jammed && t !== G.boss && d6() < 4) {
@@ -602,7 +607,7 @@ function playSabotage() {
     opp.jammed = true; log("<strong>SABOTAGE (Jammer):</strong> Disabled "+opp.name+"'s Racial Skills!");
   } else if (card === "Flare") {
     opp.enemy = JSON.parse(JSON.stringify(MOBS[2]));
-    log("<strong>SABOTAGE (Flare):</strong> Spawned a Lvl 2 Sentinel onto "+opp.name+"!");
+    log("<strong>SABOTAGE (Flare):</strong> Spawned Monoban (sentinel) onto "+opp.name+"!");
   }
   checkDeaths(); updateAll();
 }
@@ -715,7 +720,7 @@ function prepTurn(p) {
   p.moved = false; p.rerolled = false; p.healedTurn = false; p.s1Turn = false;
   if (G.mode === "fast") p.focus = !p.cursed;
   p.cursed = false;
-  log("--- <strong>"+p.name+" ["+p.race+"]'s Turn</strong> ---");
+  log("--- <strong>"+p.name+" "+p.race+"'s Turn</strong> ---");
 }
 
 function towerPhase() {
@@ -771,7 +776,7 @@ function checkDeaths() {
     G.over = true; log("<strong style='color:var(--red);'>NO SURVIVORS!</strong> No winner."); return true;
   }
   if (survivors.length === 1) {
-    G.over = true; log("<strong style='color:var(--gold);'>CHAMPION: "+survivors[0].name+" ["+survivors[0].race+"] WINS!</strong>"); return true;
+    G.over = true; log("<strong style='color:var(--gold);'>CHAMPION: "+survivors[0].name+" "+survivors[0].race+" WINS!</strong>"); return true;
   }
   return false;
 }
@@ -803,10 +808,12 @@ function updateAll() {
     const cardTip = pl.race + " Passive — " + RACE_PASSIVES[pl.race] + mystTip;
     grid.innerHTML +=
       '<div class="p-box '+(isAct?'active':'')+' '+(!pl.alive?'dead':'')+'" data-tip="'+cardTip+'">' +
-      '<div style="display:flex;justify-content:space-between;"><strong style="color:'+pl.color+';">'+pl.name+' '+pl.race+'</strong><span class="tag">'+pl.hp+'/30 HP</span></div>' +
+      '<div class="portrait">'+ART[pl.race]+'</div>' +
+      '<div style="flex:1;">' +
+      '<div style="display:flex;justify-content:space-between;"><strong style="color:'+pl.color+';">'+pl.name+' '+pl.race+'</strong><span class="tag">'+pl.hp+'/30</span></div>' +
       'ATK: <strong>'+getAtk(pl)+'</strong> (+'+pl.atkTier+') | DEF: <strong>'+getDef(pl)+'</strong> (+'+pl.defTier+')<br>' +
       'Res: <strong>'+pl.res+'/6</strong> | '+RINGS[pl.ring].split(":")[0]+' (G'+pl.gate+')<br>' +
-      '<span style="color:var(--muted);">Item: '+(pl.myst||"None")+' | Sab: '+(pl.sabs.join(",")||"None")+'</span></div>';
+      '<span style="color:var(--muted);">Item: '+(pl.myst||"None")+' | Sab: '+(pl.sabs.join(",")||"None")+'</span></div></div>';
 
     const tok = document.getElementById("tok_"+pl.id);
     if (tok) {
@@ -819,6 +826,7 @@ function updateAll() {
     }
   });
 
+  document.getElementById("bossArt").innerHTML = ART[G.boss.id];
   document.getElementById("bossName").textContent = G.bossDead ? G.boss.name+" — DEFEATED" : "Ring 3 Boss: "+G.boss.name;
   document.getElementById("bossHp").textContent = G.boss.hp+" / "+G.boss.maxHp+" HP";
   document.getElementById("bossDesc").textContent = G.boss.desc;
@@ -832,7 +840,8 @@ function updateAll() {
 
   const mb = document.getElementById("mobBox");
   if (p.enemy && !G.over) {
-    mb.style.display = "block";
+    mb.style.display = "flex";
+    document.getElementById("mobArt").innerHTML = ART[p.enemy.art || p.enemy.id] || ART.mob1;
     document.getElementById("mobTitle").textContent = p.enemy.name;
     document.getElementById("mobStats").textContent = p.enemy.hp+"/"+p.enemy.maxHp+" HP | "+p.enemy.dmg+" ATK";
     document.getElementById("mobTrait").textContent = p.enemy.trait;
@@ -897,7 +906,9 @@ function updateAll() {
   } else {
     bsab.textContent = "Play Sabotage";
     bsab.setAttribute("data-tip", "No Sabotage Card held. Defeat Mobs or claim Eye to draw Sabotage Cards.");
-  }   const bm = document.getElementById("bMyst");
+  }
+
+  const bm = document.getElementById("bMyst");
   bm.style.display = (p.myst === "Warp" && p.warpCharges > 0) ? "inline-block" : "none";
   bm.disabled = L || p.ring >= 4;
   bm.setAttribute("data-tip", "Mystical Warp (" + p.warpCharges + " charges left): Teleport 1 Ring inward.");
@@ -938,5 +949,3 @@ function updateAll() {
 </script>
 </body>
 </html>
-
-
