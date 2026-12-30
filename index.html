@@ -156,7 +156,7 @@
     </div>
     <div data-tip="Each player starts with 10 HP, +1 Attack, 0 Defense, and 2 Resource Cubes.">
       <label style="font-size:0.78rem; color:var(--muted);">Ruleset</label><br>
-      <div style="margin-top:8px; color:var(--cyan); font-weight:700; font-size:0.82rem;">1-Page Tabletop Edition (v3.3 Audio)</div>
+      <div style="margin-top:8px; color:var(--cyan); font-weight:700; font-size:0.82rem;">1-Page Tabletop Edition (v3.4 Fixed)</div>
     </div>
   </div>
   <div id="playerSlots" class="setup-grid" style="margin-top:10px;"></div>
@@ -318,6 +318,11 @@ const MYSTICAL_DECK = ["Aegis (-2 Tower DMG)","Scythe (+1 ATK)","Cloak (+1 DEF)"
 let G = {};
 let muted = false;
 let audioCtx = null;
+let turnTimers = [];
+
+function clearTurnTimers() {
+  while (turnTimers.length) clearTimeout(turnTimers.pop());
+}
 
 function toggleMute() {
   muted = !muted;
@@ -425,11 +430,13 @@ function renderSetupSlots() {
 renderSetupSlots();
 
 function backToSetup() {
+  clearTurnTimers();
   document.getElementById("gameView").style.display = "none";
   document.getElementById("setupView").style.display = "block";
 }
 
 function launchGame() {
+  clearTurnTimers();
   playSfx("buff");
   const count = parseInt(document.getElementById("cfgCount").value, 10);
   const boss = JSON.parse(JSON.stringify(BOSSES[Math.floor(Math.random()*4)]));
@@ -463,7 +470,9 @@ function launchGame() {
   renderTokens();
   log("<strong>Tabletop Match Started ("+count+" Players)!</strong> Boss: <strong>"+boss.name+"</strong> ("+boss.hp+" HP, Target "+boss.target+"+).");
   updateAll();
-  if (cur().isBot) setTimeout(runBotTurn, 600);
+  if (cur().isBot) {
+    turnTimers.push(setTimeout(runBotTurn, 600));
+  }
 }
 
 function renderTokens() {
@@ -501,7 +510,7 @@ function pickOpponent(p) {
 
 function useFreePath() {
   const p = cur();
-  if (p.res < 1 || p.moved || p.freePath || G.over) return;
+  if (!p.alive || p.res < 1 || p.moved || p.freePath || G.over) return;
   p.res--; p.freePath = true;
   playSfx("buff");
   log("<strong>"+p.name+"</strong> spent 1 Resource Cube for guaranteed pathing!");
@@ -510,173 +519,229 @@ function useFreePath() {
 
 function rerollMove() {
   const p = cur();
-  if (p.race !== "Tengu (elf)" || p.rerolled || !p.moved || G.over) return;
-  p.rerolled = true; p.enemy = null; p.moved = false;
-  log("<strong>"+p.name+" (Agile):</strong> Rerolls movement die!");
-  moveAction(p.lastMode);
+  if (!p.alive || p.race !== "Tengu (elf)" || p.rerolled || !p.moved || G.over) return;
+  p.rerolled = true;
+  p.moved = false;
+  p.enemy = null;
+  playSfx("dice");
+  log("<strong>"+p.name+"</strong> used Tengu passive to reroll movement!");
+  updateAll();
 }
 
 function moveAction(mode) {
   const p = cur();
-  if (p.moved || p.enemy || G.over) return;
-  p.lastMode = mode;
+  if (!p.alive || p.moved || G.over) return;
   p.moved = true;
-
-  const roll = d6();
+  p.lastMode = mode;
   playSfx("dice");
-  const free = p.freePath || roll === 6;
-  p.freePath = false;
-  log("<strong>"+p.name+"</strong> rolled <strong>"+roll+"</strong>"+(free?" (Free Path!)":"")+".");
 
   if (mode === "farm") {
-    log(p.name+" patrols <strong>"+RINGS[p.ring]+"</strong>.");
-  } else if (p.ring < 3) {
-    if (roll >= 3 || free) { p.ring++; log(p.name+" advances to <strong>"+RINGS[p.ring]+"</strong>!"); }
-    else log(p.name+" moved along "+RINGS[p.ring]+".");
-  } else if (p.ring === 3) {
-    if (!G.bossDead) {
-      const mates = G.players.filter(function(x){ return x.alive && x.ring === 3; });
-      if (mates.length < 2 && !G.boss.soloScaled) {
-        G.boss.soloScaled = true;
-        G.boss.hp = Math.ceil(G.boss.hp / 2);
-        G.boss.maxHp = Math.ceil(G.boss.maxHp / 2);
-        log("<strong>SOLO BOSS SCALING!</strong> Only 1 player in Ring 3 — "+G.boss.name+" scales to <strong>"+G.boss.hp+" HP</strong>!");
-      }
-      p.enemy = G.boss;
-      log("<strong>BOSS FIGHT!</strong> "+p.name+" engages <strong>"+G.boss.name+"</strong>!");
-      updateAll(); return;
-    } else {
-      p.ring = 4; log(p.name+" enters <strong>Ring 4: The Void</strong>!");
-    }
-  } else if (p.ring === 4) {
-    if (G.coreEntries >= 2) {
-      log("<strong>Ring 5 Cap Reached!</strong> Only 2 players may enter The Core.");
-    } else if (roll >= 4 || free) {
-      p.ring = 5; G.coreEntries++;
-      if (!G.coreStarted) {
-        G.coreStarted = true;
-        log("<strong>"+p.name+" ENTERED THE CORE FIRST!</strong> 3-round countdown started!");
-      } else {
-        log("<strong>"+p.name+" ENTERED THE CORE (2/2)!</strong> Final 1v1 PvP Duel!");
-      }
-      const rival = G.players.find(function(x){ return x.alive && x.id !== p.id && x.ring === 5; });
-      if (rival) {
-        p.enemy = { art:rival.race, name:rival.name+" "+rival.race, hp:rival.hp, maxHp:10, target:getDef(rival)+3, dmg:getAtk(rival), trait:"Core 1v1 PvP Duel!", pvpTarget:rival };
-      }
-      updateAll(); return;
-    } else {
-      log(p.name+" stalled in Ring 4!");
-    }
-  } else if (p.ring === 5) {
-    const rival = G.players.find(function(x){ return x.alive && x.id !== p.id && x.ring === 5; });
-    if (rival) {
-      p.enemy = { art:rival.race, name:rival.name+" "+rival.race, hp:rival.hp, maxHp:10, target:getDef(rival)+3, dmg:getAtk(rival), trait:"Core 1v1 PvP Duel!", pvpTarget:rival };
-      updateAll(); return;
-    }
+    log("<strong>"+p.name+"</strong> stayed in Ring "+p.ring+" to farm.");
+    spawnSpaceEncounter(p);
+    updateAll();
+    return;
   }
 
-  if (!p.enemy && p.ring <= 4) {
-    const m = JSON.parse(JSON.stringify(MOBS[p.ring]));
-    if (mode === "hard") { m.name += " [Harder]"; m.target += 1; m.hard = true; }
-    p.enemy = m;
-    log(p.name+" encounters <strong>"+m.name+"</strong> (Target <strong>"+m.target+"+</strong>)!");
+  if (p.ring >= 5) {
+    log("<strong>"+p.name+"</strong> holds position inside The Core.");
+    updateAll();
+    return;
+  }
+
+  if (p.ring === 4 && G.coreEntries >= 2) {
+    log("<strong>"+p.name+"</strong> cannot enter The Core (already full at 2 players).");
+    spawnSpaceEncounter(p);
+    updateAll();
+    return;
+  }
+
+  const roll = d6();
+  const needed = p.ring <= 2 ? 3 : 4;
+  const success = p.freePath || roll >= needed;
+  p.freePath = false;
+
+  if (success) {
+    p.ring++;
+    log("<strong>"+p.name+"</strong> rolled <strong>"+roll+"</strong> (needed "+needed+"+) and advanced to <strong>"+RINGS[p.ring]+"</strong>!");
+    if (p.ring === 5) {
+      G.coreEntries++;
+      if (!G.coreStarted) {
+        G.coreStarted = true;
+        G.coreCountdown = 3;
+        log("<strong style='color:var(--gold);'>THE CORE BREACHED!</strong> 3-round countdown started for a 2nd warrior!");
+      }
+      playSfx("win");
+    } else {
+      spawnSpaceEncounter(p);
+    }
+  } else {
+    log("<strong>"+p.name+"</strong> rolled <strong>"+roll+"</strong> (needed "+needed+"+) and failed to advance.");
+    spawnSpaceEncounter(p);
   }
   updateAll();
 }
 
+function spawnSpaceEncounter(p) {
+  if (p.ring >= 5) {
+    p.enemy = null;
+    return;
+  }
+  if (p.ring === 3 && !G.bossDead) {
+    const ring3Count = G.players.filter(function(x) { return x.alive && x.ring === 3; }).length;
+    if (ring3Count === 1 && !G.boss.soloScaled) {
+      G.boss.soloScaled = true;
+      G.boss.maxHp = Math.ceil(G.boss.maxHp / 2);
+      G.boss.hp = Math.min(G.boss.hp, G.boss.maxHp);
+      log("<strong style='color:var(--cyan);'>Solo Scaling:</strong> "+G.boss.name+" scaled down to "+G.boss.maxHp+" HP!");
+    }
+  }
+  const base = MOBS[p.ring];
+  p.enemy = {
+    type: "mob",
+    art: base.art,
+    name: base.name,
+    target: base.target + (p.lastMode === "hard" ? 1 : 0),
+    dmg: base.dmg,
+    trait: base.trait + (p.lastMode === "hard" ? " (+1 Harder Route Target)" : "")
+  };
+}
+
 function doAttack() {
   const p = cur();
-  const t = p.enemy;
-  if (!t || G.over) return;
+  if (!p.alive || G.over) return;
 
-  triggerAnim(document.querySelector(".p-box.active"), "anim-lunge");
-  if (t === G.boss) triggerAnim(document.getElementById("bossBar"), "anim-hit");
-  else triggerAnim(document.getElementById("mobBox"), "anim-hit");
-
-  const roll = d6();
-  playSfx("hit");
-  const total = roll + getAtk(p);
-  p.rageBonus = 0;
-
-  if (t.pvpTarget) {
-    const opp = t.pvpTarget;
-    const oppRoll = d6() + getDef(opp);
-    p.enemy = null;
-    if (total > oppRoll) {
-      const diff = total - oppRoll;
-      opp.hp -= diff;
-      log("<strong>CORE PVP:</strong> "+p.name+" ("+total+") beat "+opp.name+" ("+oppRoll+") &rarr; <strong>"+diff+" DMG</strong>!");
+  // Ring 5 PvP Duel
+  if (p.ring === 5) {
+    const rival = G.players.find(function(x) { return x.alive && x.id !== p.id && x.ring === 5; });
+    if (!rival) return;
+    const roll = d6();
+    const total = roll + getAtk(p);
+    const def = 4 + getDef(rival);
+    p.rageBonus = 0;
+    if (total >= def) {
+      const dmg = Math.max(1, total - def + 1);
+      rival.hp = Math.max(0, rival.hp - dmg);
+      playSfx("hit");
+      triggerAnim(document.getElementById("pbox_"+p.id), "anim-lunge");
+      triggerAnim(document.getElementById("pbox_"+rival.id), "anim-hit");
+      log("<strong>"+p.name+"</strong> struck <strong>"+rival.name+"</strong> in The Core ("+total+" vs "+def+") for <strong>"+dmg+" DMG</strong>!");
+      checkDeath(rival);
     } else {
-      log("<strong>CORE PVP:</strong> "+opp.name+" ("+oppRoll+") blocked "+p.name+" ("+total+")!");
+      playSfx("dice");
+      log("<strong>"+p.name+"</strong> missed <strong>"+rival.name+"</strong> in The Core ("+total+" vs "+def+").");
     }
-    checkDeaths(); updateAll(); return;
+    p.enemy = null;
+    updateAll();
+    return;
   }
 
-  if (t === G.boss) {
-    if (G.boss.id === "kyojin" && p.atk === 1) {
-      p.hp -= 1; log("<strong>Kyojin Reflect:</strong> "+p.name+" took 1 DMG (+0 bonus ATK)!");
-    }
-    if (total >= t.target) {
-      t.hp -= 1;
-      log("<strong>HIT!</strong> "+p.name+" rolled "+roll+" + "+getAtk(p)+" = <strong>"+total+"</strong> vs Target "+t.target+"+ &rarr; <strong>1 Wound</strong> to "+t.name+"!");
-      if (t.hp <= 0) {
-        t.hp = 0; p.enemy = null; G.bossDead = true;
-        playSfx("win");
-        G.players.filter(function(x){ return x.alive && x.ring === 3; }).forEach(function(f) {
-          f.hp = Math.min(10, f.hp + 3);
-          if (G.mystPool.length) f.myst = G.mystPool.pop();
-        });
-        log("<strong>"+G.boss.name+" DEFEATED!</strong> Ring 4 unlocked, +3 HP &amp; Relic!");
+  // Ring 3 Boss Fight
+  if (!p.enemy && p.ring === 3 && !G.bossDead) {
+    const roll = d6();
+    const atk = getAtk(p);
+    const total = roll + atk;
+    p.rageBonus = 0;
+    if (total >= G.boss.target) {
+      G.boss.hp = Math.max(0, G.boss.hp - 1);
+      p.res++;
+      playSfx("hit");
+      triggerAnim(document.getElementById("bossBar"), "anim-hit");
+      log("HIT! "+p.name+" rolled "+roll+" + "+atk+" = "+total+" vs Target "+G.boss.target+"+ &rarr; 1 Wound to "+G.boss.name+"!");
+      if (G.boss.hp <= 0) {
+        G.bossDead = true;
+        if (G.mystPool.length) {
+          p.myst = G.mystPool.pop();
+          log("<strong style='color:var(--gold);'>"+G.boss.name+" SLAIN!</strong> "+p.name+" claimed Relic: <strong>"+p.myst+"</strong>!");
+        }
       }
     } else {
-      const taken = Math.max(1, t.dmg - getDef(p));
-      p.hp -= taken;
-      log("<strong>MISS!</strong> "+p.name+" rolled "+total+" vs Target "+t.target+"+ &rarr; took <strong>"+taken+" DMG</strong>!");
+      let dmg = Math.max(1, G.boss.dmg - getDef(p));
+      if (G.boss.id === "kyojin" && atk <= 0) dmg += 1;
+      p.hp = Math.max(0, p.hp - dmg);
+      playSfx("hit");
+      triggerAnim(document.getElementById("pbox_"+p.id), "anim-hit");
+      log("MISS! "+p.name+" rolled "+total+" vs Target "+G.boss.target+"+ &rarr; took <strong>"+dmg+" DMG</strong>!");
+      checkDeath(p);
     }
-    checkDeaths(); updateAll(); return;
+    updateAll();
+    return;
   }
 
-  p.enemy = null;
-  if (total >= t.target) {
-    let gain = t.hard ? 2 : 1;
-    if (p.race === "Oni (orc)" && t.hard) gain += 1;
-    p.res = Math.min(6, p.res + gain);
-    let msg = "<strong>VICTORY!</strong> Rolled "+roll+" + "+getAtk(p)+" = <strong>"+total+"</strong> vs "+t.target+"+ (+"+gain+" Res)";
-    if (roll === 6 && p.sabs.length < 2) {
-      const card = SABOTAGE_DECK[Math.floor(Math.random()*SABOTAGE_DECK.length)];
-      p.sabs.push(card); msg += " &amp; drew <strong>"+card+"</strong>!";
+  // Ring Guardian Combat
+  if (!p.enemy) return;
+  const e = p.enemy;
+  const roll = d6();
+  const atk = getAtk(p);
+  const total = roll + atk;
+  p.rageBonus = 0;
+
+  if (total >= e.target) {
+    let reward = p.lastMode === "hard" ? 2 : 1;
+    if (p.race === "Oni (orc)" && p.lastMode === "hard") reward++;
+    p.res += reward;
+    playSfx("hit");
+    triggerAnim(document.getElementById("pbox_"+p.id), "anim-lunge");
+    triggerAnim(document.getElementById("mobBox"), "anim-hit");
+    let msg = "HIT! "+p.name+" rolled "+roll+" + "+atk+" = "+total+" vs "+e.target+"+ &rarr; defeated <strong>"+e.name+"</strong> (+"+reward+" Cube)!";
+    if (roll === 6) {
+      const card = SABOTAGE_DECK[Math.floor(Math.random() * SABOTAGE_DECK.length)];
+      p.sabs.push(card);
+      msg += " Natural 6! Drew <strong>"+card+"</strong>.";
     }
-    log(p.name+": "+msg);
+    log(msg);
   } else {
-    if (p.race === "Shinobi (shadow)" && d6() >= 4) {
-      log("<strong>"+p.name+" Stealth:</strong> Rolled "+total+" vs "+t.target+"+, but dodged Fail DMG on 4+!");
+    if (p.race === "Shinobi (shadow)" && roll >= 4) {
+      playSfx("dice");
+      log("MISS! "+p.name+" rolled "+total+" vs "+e.target+"+, but <strong>Shinobi passive</strong> avoided all Fail DMG!");
     } else {
-      const taken = Math.max(1, t.dmg - getDef(p));
-      p.hp -= taken;
-      log("<strong>FAILED!</strong> "+p.name+" rolled "+total+" vs "+t.target+"+ &rarr; took <strong>"+taken+" DMG</strong>!");
+      const dmg = Math.max(1, e.dmg - getDef(p));
+      p.hp = Math.max(0, p.hp - dmg);
+      playSfx("hit");
+      triggerAnim(document.getElementById("pbox_"+p.id), "anim-hit");
+      log("MISS! "+p.name+" rolled "+total+" vs Target "+e.target+"+ &rarr; took <strong>"+dmg+" DMG</strong>!");
+      checkDeath(p);
     }
   }
-  checkDeaths(); updateAll();
+  p.enemy = null;
+  updateAll();
 }
 
 function useClanSkill() {
   const p = cur();
-  if (p.res < 1 || p.skillUsed || G.over) return;
-  p.res--; p.skillUsed = true;
+  if (!p.alive || p.res < 1 || p.skillUsed || G.over) return;
+  p.res--;
+  p.skillUsed = true;
   playSfx("buff");
+
   if (p.race === "Kijin (golem)") {
-    p.ignoreTower = true; log("<strong>"+p.name+" (Aegis Guard):</strong> Ignores all Tower DMG this round!");
+    p.ignoreTower = true;
+    log("<strong>"+p.name+"</strong> activated <strong>Aegis Guard</strong> (immune to Tower DMG this round).");
   } else if (p.race === "Tengu (elf)") {
-    if (p.ring < 4) p.ring++;
-    log("<strong>"+p.name+" (Gale Dash):</strong> Surged into "+RINGS[p.ring]+"!");
-  } else if (p.race === "Oni (orc)") {
-    p.rageBonus = 3; log("<strong>"+p.name+" (Oni Rage):</strong> +3 Attack for next combat roll!");
-  } else if (p.race === "Shinobi (shadow)") {
-    if (p.enemy && !p.enemy.pvpTarget && p.enemy !== G.boss) {
-      p.enemy = null; log("<strong>"+p.name+" (Shadow Step):</strong> Slipped past Guardian without fighting!");
+    if (p.ring < 4) {
+      p.ring++;
+      spawnSpaceEncounter(p);
+      log("<strong>"+p.name+"</strong> activated <strong>Gale Dash</strong> and leaped to <strong>"+RINGS[p.ring]+"</strong>!");
     } else {
-      const opp = pickOpponent(p);
-      if (opp && opp.res > 0) { opp.res--; p.res++; log("<strong>"+p.name+" (Shadow Step):</strong> Stole 1 Resource Cube from "+opp.name+"!"); }
+      p.res++;
+      p.skillUsed = false;
+      log("Gale Dash cannot enter Ring 5 directly.");
+    }
+  } else if (p.race === "Oni (orc)") {
+    p.rageBonus += 3;
+    log("<strong>"+p.name+"</strong> activated <strong>Oni Rage</strong> (+3 Attack for next strike)!");
+  } else if (p.race === "Shinobi (shadow)") {
+    if (p.enemy) {
+      log("<strong>"+p.name+"</strong> used <strong>Shadow Step</strong> to bypass "+p.enemy.name+"!");
+      p.enemy = null;
+    } else {
+      const rival = G.players.find(function(x) { return x.alive && x.id !== p.id && x.ring === p.ring && x.res > 0; });
+      if (rival) {
+        rival.res--;
+        p.res++;
+        log("<strong>"+p.name+"</strong> used <strong>Shadow Step</strong> to steal 1 Cube from "+rival.name+"!");
+      } else {
+        log("<strong>"+p.name+"</strong> vanished into shadows (no target to steal from).");
+      }
     }
   }
   updateAll();
@@ -684,265 +749,319 @@ function useClanSkill() {
 
 function playSabotage() {
   const p = cur();
-  const opp = pickOpponent(p);
-  if (!p.sabs.length || !opp || p.ring === 5 || opp.ring === 5 || G.over) return;
-  playSfx("hit");
+  if (!p.alive || !p.sabs.length || G.over) return;
+  const target = pickOpponent(p);
+  if (!target) return;
   const card = p.sabs.shift();
-  if (card.indexOf("Hook") === 0) { opp.ring = Math.max(1, opp.ring - 1); log("<strong>Hook:</strong> Pulled "+opp.name+" back to "+RINGS[opp.ring]+"!"); }
-  else if (card.indexOf("Bolt") === 0) { opp.hp -= 2; log("<strong>Bolt:</strong> Dealt 2 DMG to "+opp.name+"!"); }
-  else if (card.indexOf("Smoke") === 0) { opp.extraTower += 2; log("<strong>Smoke:</strong> Towers deal +2 DMG to "+opp.name+"!"); }
-  else { opp.enemy = JSON.parse(JSON.stringify(MOBS[2])); log("<strong>Flare:</strong> Spawned Monoban (sentinel) onto "+opp.name+"!"); }
-  checkDeaths(); updateAll();
+  playSfx("hit");
+
+  if (card.indexOf("Hook") === 0) {
+    target.ring = Math.max(1, target.ring - 1);
+    log("<strong>"+p.name+"</strong> played <strong>Hook</strong>! Pulled <strong>"+target.name+"</strong> back to Ring "+target.ring+".");
+  } else if (card.indexOf("Bolt") === 0) {
+    target.hp = Math.max(0, target.hp - 2);
+    log("<strong>"+p.name+"</strong> played <strong>Bolt</strong>! Dealt 2 DMG to <strong>"+target.name+"</strong>.");
+    checkDeath(target);
+  } else if (card.indexOf("Smoke") === 0) {
+    target.extraTower += 2;
+    log("<strong>"+p.name+"</strong> played <strong>Smoke</strong>! <strong>"+target.name+"</strong> will take +2 Tower DMG this round.");
+  } else if (card.indexOf("Flare") === 0) {
+    target.enemy = { type: "mob", art: "mob2", name: "Monoban (sentinel)", target: 5, dmg: 2, trait: "Spawned by Sabotage Flare!" };
+    log("<strong>"+p.name+"</strong> played <strong>Flare</strong>! Spawned a Sentinel onto <strong>"+target.name+"</strong>.");
+  }
+  updateAll();
 }
 
 function useMystical() {
   const p = cur();
-  if (p.myst && p.myst.indexOf("Warp") === 0 && !p.warpUsed && p.ring < 4) {
+  if (!p.alive || !p.myst || p.myst.indexOf("Warp") !== 0 || p.warpUsed || G.over) return;
+  p.warpUsed = true;
+  if (p.ring < 4) {
+    p.ring++;
+    spawnSpaceEncounter(p);
     playSfx("buff");
-    p.warpUsed = true; p.ring++;
-    log("<strong>Warp Relic:</strong> Teleported into "+RINGS[p.ring]+"!");
-    updateAll();
+    log("<strong>"+p.name+"</strong> used <strong>Warp Relic</strong> to teleport to <strong>"+RINGS[p.ring]+"</strong>!");
   }
+  updateAll();
 }
 
 function healAction() {
   const p = cur();
-  if (p.res < 1 || p.hp >= 10 || p.healedTurn || G.over) return;
+  if (!p.alive || p.res < 1 || p.hp >= p.maxHp || p.healedTurn || G.over) return;
+  p.res--;
+  p.healedTurn = true;
+  p.hp = Math.min(p.maxHp, p.hp + 3);
   playSfx("buff");
-  p.res--; p.healedTurn = true; p.hp = Math.min(10, p.hp + 3);
-  log(p.name+" spent 1 Cube to heal +3 HP."); updateAll();
-}
-
-function upgradeAction(kind) {
-  const p = cur();
-  if (p.res < 1 || p.ring < 2 || G.over) return;
-  if (kind === "atk" && p.atk < 4) { playSfx("buff"); p.res--; p.atk++; log(p.name+" upgraded Attack to "+p.atk+"!"); }
-  if (kind === "def" && p.def < 3) { playSfx("buff"); p.res--; p.def++; log(p.name+" upgraded Defense to "+p.def+"!"); }
+  log(p.name+" spent 1 Cube to heal +3 HP.");
   updateAll();
 }
 
-function endTurn() {
+function upgradeAction(stat) {
   const p = cur();
-  if (!p.moved || p.enemy || G.over) return;
-  p.rageBonus = 0;
-  let nextIdx = -1;
-  for (let i = G.turn + 1; i < G.players.length; i++) {
-    if (G.players[i].alive) { nextIdx = i; break; }
-  }
-  if (nextIdx !== -1) {
-    G.turn = nextIdx; prepTurn(cur());
+  if (!p.alive || p.res < 1 || G.over) return;
+  p.res--;
+  playSfx("buff");
+  if (stat === "atk") {
+    p.atk++;
+    log(p.name+" upgraded Attack to <strong>+"+p.atk+"</strong>.");
   } else {
-    towerPhase();
+    p.def++;
+    log(p.name+" upgraded Defense to <strong>+"+p.def+"</strong>.");
   }
   updateAll();
-  if (!G.over && cur().isBot) setTimeout(runBotTurn, 600);
 }
 
-function prepTurn(p) {
-  p.moved = false; p.rerolled = false; p.healedTurn = false; p.skillUsed = false;
-  log("--- <strong>"+p.name+" "+p.race+"'s Turn</strong> ---");
-}
+function checkDeath(p) {
+  if (p.hp <= 0 && p.alive) {
+    p.alive = false;
+    p.hp = 0;
+    p.enemy = null;
+    log("<strong style='color:var(--red);'>"+p.name+" was eliminated!</strong>");
 
-function towerPhase() {
-  playSfx("tower");
-  log("<strong>=== End of Round "+G.round+": Tower Firing Phase ===</strong>");
-  if (!G.bossDead && G.boss.id === "raijin") {
-    G.boss.rounds++;
-    if (G.boss.rounds % 3 === 0) {
-      G.players.filter(function(x){ return x.alive && x.ring === 3; }).forEach(function(x){ x.hp -= 2; });
-      log("<strong>Raijin Thunder Cleave!</strong> Deals 2 DMG to all Ring 3 fighters!");
+    if (!checkWinConditions() && p.id === G.turn) {
+      clearTurnTimers();
+      turnTimers.push(setTimeout(endTurn, 550));
     }
+  } else {
+    checkWinConditions();
   }
-  G.players.filter(function(x){ return x.alive; }).forEach(function(pl) {
-    if (pl.ring === 3 && G.bossDead) return;
-    if (pl.ignoreTower) { log("&bull; "+pl.name+" ignored Tower fire with Aegis Guard!"); return; }
-    let dmg = TOWER_DMG[pl.ring] + pl.extraTower - getDef(pl);
-    if (pl.myst && pl.myst.indexOf("Aegis") === 0) dmg -= 2;
-    if (pl.race === "Kijin (golem)") dmg -= 1;
-    dmg = Math.max(1, dmg);
-    pl.hp -= dmg;
-    log("&bull; "+RINGS[pl.ring]+" Towers hit "+pl.name+" for <strong>"+dmg+" DMG</strong>.");
-  });
-  G.players.forEach(function(pl){ pl.ignoreTower = false; pl.extraTower = 0; });
-  if (checkDeaths()) return;
-
-  if (G.coreStarted && G.coreEntries < 2) {
-    G.coreCountdown--;
-    if (G.coreCountdown <= 0) {
-      G.over = true; log("<strong style='color:var(--red);'>THE CORE COLLAPSES!</strong> No winner!");
-      updateAll(); return;
-    }
-    log("<strong style='color:var(--cyan);'>CORE COUNTDOWN:</strong> "+G.coreCountdown+" round(s) left!");
-  }
-  G.round++;
-  G.turn = G.players.findIndex(function(x){ return x.alive; });
-  if (G.turn !== -1) prepTurn(cur());
 }
 
-function checkDeaths() {
-  G.players.forEach(function(p){ if (p.alive && p.hp <= 0) { p.hp = 0; p.alive = false; log("<strong>"+p.name+" was eliminated!</strong>"); } });
-  const survivors = G.players.filter(function(x){ return x.alive; });
-  if (survivors.length === 0) { G.over = true; log("<strong style='color:var(--red);'>NO SURVIVORS!</strong>"); return true; }
-  if (survivors.length === 1) {
+function checkWinConditions() {
+  const alive = G.players.filter(function(x) { return x.alive; });
+  if (alive.length === 1) {
     G.over = true;
+    clearTurnTimers();
     playSfx("win");
-    log("<strong style='color:var(--gold);'>CHAMPION: "+survivors[0].name+" "+survivors[0].race+" WINS!</strong>");
+    log("<strong style='color:var(--gold); font-size:0.95rem;'>VICTORY! "+alive[0].name+" ("+alive[0].race+") is the last warrior standing!</strong>");
+    return true;
+  }
+  if (alive.length === 0) {
+    G.over = true;
+    clearTurnTimers();
+    log("<strong style='color:var(--red);'>DRAW! All warriors perished in the arena.</strong>");
     return true;
   }
   return false;
 }
 
-function runBotTurn() {
+function endTurn() {
+  if (G.over) return;
+  clearTurnTimers();
   const p = cur();
-  if (G.over || !p.isBot) return;
-  if (!p.moved) moveAction(p.ring < 2 && p.res < 2 ? "hard" : "normal");
-  let safety = 0;
-  while (p.enemy && !G.over && safety < 6) { doAttack(); safety++; }
-  if (!G.over) {
-    if (p.hp <= 5 && p.res >= 1 && !p.healedTurn) healAction();
-    if (p.res >= 1 && p.ring >= 2) upgradeAction(p.atk <= p.def ? "atk" : "def");
-    if (p.sabs.length) playSabotage();
-    endTurn();
+  p.moved = false;
+  p.rerolled = false;
+  p.healedTurn = false;
+  p.skillUsed = false;
+  p.freePath = false;
+  p.enemy = null;
+
+  let next = (G.turn + 1) % G.players.length;
+  let wrapped = next <= G.turn;
+  let guard = 0;
+  while (!G.players[next].alive && guard < G.players.length) {
+    next = (next + 1) % G.players.length;
+    if (next === 0) wrapped = true;
+    guard++;
+  }
+
+  G.turn = next;
+  if (wrapped) {
+    runTowerPhase();
+  }
+  updateAll();
+  if (!G.over && cur().alive && cur().isBot) {
+    turnTimers.push(setTimeout(runBotTurn, 650));
   }
 }
 
-function updateAll() {
-  document.getElementById("roundLabel").textContent = G.round;
-  document.getElementById("coreBadge").textContent = (G.coreStarted && G.coreEntries < 2) ? ("Core Collapse: "+G.coreCountdown+" rd") : "";
+function runTowerPhase() {
+  if (G.over) return;
+  playSfx("tower");
+  log("<strong style='color:#fca5a5;'>--- End of Round "+G.round+": Tower Firing Phase ---</strong>");
 
-  const grid = document.getElementById("rosterGrid");
-  grid.innerHTML = "";
-  G.players.forEach(function(pl, idx) {
-    const isAct = !G.over && G.turn === idx;
-    const tip = pl.race + " — " + CLAN_INFO[pl.race].passive;
-    const sp = SPRITES[pl.race];
-    grid.innerHTML +=
-      '<div class="p-box '+(isAct?'active':'')+' '+(!pl.alive?'dead':'')+'" data-tip="'+tip+'">' +
-      '<div class="portrait '+sp.quad+'" style="background-image:url(\''+sp.sheet+'\');"></div>' +
-      '<div style="flex:1;">' +
-      '<div style="display:flex;justify-content:space-between;"><strong style="color:'+pl.color+';">'+pl.name+' '+pl.race+'</strong><span class="tag">'+pl.hp+'/10 HP</span></div>' +
-      'ATK: <strong>+'+getAtk(pl)+'</strong> | DEF: <strong>'+getDef(pl)+'</strong> | Res: <strong>'+pl.res+'</strong><br>' +
-      RINGS[pl.ring].split(":")[0]+' (Gate '+pl.gate+')<br>' +
-      '<span style="color:var(--muted);">Relic: '+(pl.myst||"None")+' | Sab: '+(pl.sabs.length||0)+'</span></div></div>';
-
-    const tok = document.getElementById("tok_"+pl.id);
-    if (tok) {
-      tok.style.display = pl.alive ? "flex" : "none";
-      tok.classList.toggle("active-tok", isAct && pl.alive);
-      const radii = [0, 42, 33, 24, 15, 5];
-      const r = radii[pl.ring];
-      const angle = ((pl.gate - 1) * (Math.PI / 4)) + (pl.id * 0.12);
-      tok.style.left = (50 + r * Math.cos(angle)) + "%";
-      tok.style.top = (50 + r * Math.sin(angle)) + "%";
+  G.players.forEach(function(p) {
+    if (!p.alive || G.over) return;
+    if (p.ignoreTower) {
+      p.ignoreTower = false;
+      p.extraTower = 0;
+      log(p.name+" blocked all Tower DMG with Aegis Guard!");
+      return;
+    }
+    let raw = TOWER_DMG[p.ring] + p.extraTower;
+    p.extraTower = 0;
+    if (p.race === "Kijin (golem)") raw = Math.max(1, raw - 1);
+    if (p.myst && p.myst.indexOf("Aegis") === 0) raw = Math.max(1, raw - 2);
+    const dmg = Math.max(1, raw - getDef(p));
+    p.hp = Math.max(0, p.hp - dmg);
+    log("Ring "+p.ring+" Towers hit <strong>"+p.name+"</strong> for <strong>"+dmg+" DMG</strong> ("+p.hp+" HP left).");
+    if (p.hp <= 0) {
+      p.alive = false;
+      p.hp = 0;
+      log("<strong style='color:var(--red);'>"+p.name+" was eliminated!</strong>");
     }
   });
 
-  applySprite(document.getElementById("bossArt"), G.boss.id);
-  document.getElementById("bossName").textContent = G.bossDead ? G.boss.name+" — DEFEATED" : "Ring 3 Boss: "+G.boss.name;
-  document.getElementById("bossHp").textContent = G.boss.hp+" / "+G.boss.maxHp+" HP (Target "+G.boss.target+"+)";
-  document.getElementById("bossDesc").textContent = G.boss.desc;
-  document.getElementById("bossFill").style.width = (G.boss.hp / G.boss.maxHp * 100) + "%";
+  if (checkWinConditions()) return;
 
-  const p = cur();
-  const L = G.over || p.isBot;
-  document.getElementById("statusBar").innerHTML = G.over
-    ? '<strong style="color:var(--gold);">MATCH COMPLETE!</strong>'
-    : 'Active Turn: <strong style="color:'+p.color+';">'+p.name+' '+p.race+'</strong> &bull; '+RINGS[p.ring];
-
-  const mb = document.getElementById("mobBox");
-  if (p.enemy && !G.over) {
-    mb.style.display = "flex";
-    applySprite(document.getElementById("mobArt"), p.enemy.art || p.enemy.id);
-    document.getElementById("mobTitle").textContent = p.enemy.name;
-    document.getElementById("mobStats").textContent = "Target: " + p.enemy.target + "+ | Fail DMG: " + p.enemy.dmg;
-    document.getElementById("mobTrait").textContent = p.enemy.trait;
-  } else mb.style.display = "none";
-
-  const bFarm = document.getElementById("bFarm");
-  bFarm.disabled = L || p.moved || !!p.enemy || p.ring === 5;
-  bFarm.setAttribute("data-tip", p.ring === 5
-    ? "Cannot farm inside The Core."
-    : "Stay in " + RINGS[p.ring] + " to fight a Guardian and earn +1 Resource Cube.");
-
-  const bNorm = document.getElementById("bNorm");
-  bNorm.disabled = L || p.moved || !!p.enemy;
-  bNorm.setAttribute("data-tip", p.ring === 3 && !G.bossDead
-    ? "Engage the Ring 3 Boss (automatically halves Boss HP if you are alone in Ring 3)."
-    : "Roll 1d6 to advance 1 Ring inward (3+ in Rings 1–2, 4+ into The Core).");
-
-  const bHard = document.getElementById("bHard");
-  bHard.disabled = L || p.moved || !!p.enemy || p.ring >= 4;
-  bHard.setAttribute("data-tip", p.ring >= 4
-    ? "Harder Routes are only available in Rings 1–3."
-    : "Take a risky shortcut inward: Guardian Target # increases by +1, but awards +2 Resource Cubes.");
-
-  const bf = document.getElementById("bFocus");
-  bf.disabled = L || p.res < 1 || p.moved || p.freePath;
-  bf.textContent = p.freePath ? "Free Path Primed ✓" : "Spend 1 Cube: Free Path";
-  bf.setAttribute("data-tip", p.freePath
-    ? "Free Path is active! Your next Advance guarantees inward movement."
-    : "Spend 1 Resource Cube BEFORE moving to guarantee advancing inward without needing a high roll.");
-
-  const br = document.getElementById("bReroll");
-  br.style.display = p.race === "Tengu (elf)" ? "inline-block" : "none";
-  br.disabled = L || p.rerolled || !p.moved;
-  br.setAttribute("data-tip", "Tengu (elf) Agile Passive: Reroll your movement die once per turn for free.");
-
-  const bAtk = document.getElementById("bAtk");
-  bAtk.disabled = L || !p.enemy;
-  bAtk.setAttribute("data-tip", p.enemy
-    ? "Roll 1d6 + " + getAtk(p) + " ATK against " + p.enemy.name + " (Target " + p.enemy.target + "+)."
-    : "Choose a movement action first to encounter a Guardian, Boss, or Core rival.");
-
-  const ci = CLAN_INFO[p.race];
-  const bs = document.getElementById("bSkill");
-  bs.textContent = ci.btn;
-  bs.setAttribute("data-tip", ci.tip);
-  bs.disabled = L || p.res < 1 || p.skillUsed;
-
-  const bsab = document.getElementById("bSab");
-  bsab.disabled = L || !p.sabs.length || p.ring === 5;
-  const heldSab = p.sabs.length ? p.sabs[0] : "";
-  if (heldSab) {
-    bsab.textContent = "Play " + heldSab.split(" ")[0];
-    bsab.setAttribute("data-tip", (SABOTAGE_TIPS[heldSab] || heldSab) + " (Disabled in Ring 5).");
-  } else {
-    bsab.textContent = "Play Sabotage";
-    bsab.setAttribute("data-tip", "No Sabotage card held. Roll a natural 6 when defeating a Guardian to draw one.");
+  // Ensure current turn holder wasn't just eliminated by towers
+  let guard = 0;
+  while (!G.players[G.turn].alive && guard < G.players.length) {
+    G.turn = (G.turn + 1) % G.players.length;
+    guard++;
   }
 
-  const bm = document.getElementById("bMyst");
-  bm.style.display = (p.myst && p.myst.indexOf("Warp") === 0 && !p.warpUsed) ? "inline-block" : "none";
-  bm.disabled = L || p.ring >= 4;
-  bm.setAttribute("data-tip", "Warp Relic (1/Game): Teleport 1 Ring inward immediately (up to Ring 4).");
+  if (G.coreStarted) {
+    G.coreCountdown--;
+    const inCore = G.players.filter(function(x) { return x.alive && x.ring === 5; }).length;
+    if (inCore < 2 && G.coreCountdown <= 0) {
+      G.over = true;
+      log("<strong style='color:var(--red);'>THE CORE COLLAPSED! No 2nd warrior entered in time—nobody wins!</strong>");
+      return;
+    }
+  }
 
-  const bHeal = document.getElementById("bHeal");
-  bHeal.disabled = 
-    L || p.res < 1 || p.hp >= 10 || p.healedTurn;
-  bHeal.setAttribute("data-tip", "Spend 1 Resource Cube to restore +3 HP (max 10 HP, once per turn).");
+  G.round++;
+}
 
-  const bWpn = document.getElementById("bWpn");
-  bWpn.disabled = L || p.ring < 2 || p.atk >= 4 || p.res < 1;
-  bWpn.setAttribute("data-tip", p.ring < 2
-    ? "Advance to Ring 2 or deeper to access Upgrade Camps for +1 Attack."
-    : "Spend 1 Resource Cube to permanently gain +1 Attack (Current: +" + p.atk + " / +4 max).");
+function runBotTurn() {
+  if (G.over) return;
+  const p = cur();
+  if (!p || !p.alive || !p.isBot) return;
 
-  const bArm = document.getElementById("bArm");
-  bArm.disabled = L || p.ring < 2 || p.def >= 3 || p.res < 1;
-  bArm.setAttribute("data-tip", p.ring < 2
-    ? "Advance to Ring 2 or deeper to access Upgrade Camps for +1 Defense."
-    : "Spend 1 Resource Cube to permanently gain +1 Defense (Current: " + p.def + " / 3 max).");
+  if (p.hp <= 5 && p.res >= 1 && !p.healedTurn) healAction();
+  if (p.res >= 2) upgradeAction(p.atk <= p.def ? "atk" : "def");
 
-  const bEnd = document.getElementById("bEnd");
-  bEnd.disabled = L || !p.moved || !!p.enemy;
-  bEnd.setAttribute("data-tip", !p.moved
-    ? "Choose a movement action first before ending your turn."
-    : (p.enemy ? "Engage and resolve your active target before ending your turn." : "Finish your turn and pass to the next player."));
+  if (!p.moved) {
+    if (p.hp <= 3 && p.ring > 1) moveAction("farm");
+    else moveAction(p.atk >= 2 ? "hard" : "normal");
+  }
 
-  const bNew = document.getElementById("bNew");
-  bNew.style.display = G.over ? "inline-block" : "none";
-  bNew.setAttribute("data-tip", "Return to Match Setup to start a new game.");
+  turnTimers.push(setTimeout(function() {
+    if (G.over || !p.alive || cur().id !== p.id) return;
+
+    if (p.enemy || p.ring === 5 || (p.ring === 3 && !G.bossDead)) {
+      doAttack();
+    }
+
+    if (G.over || !p.alive || cur().id !== p.id) return;
+    if (p.sabs.length) playSabotage();
+
+    turnTimers.push(setTimeout(function() {
+      if (!G.over && p.alive && cur().id === p.id) endTurn();
+    }, 450));
+  }, 500));
+}
+
+function updateAll() {
+  if (!G.players) return;
+  const p = cur();
+
+  document.getElementById("roundLabel").textContent = G.round;
+  document.getElementById("coreBadge").textContent = G.coreStarted
+    ? "CORE COUNTDOWN: "+G.coreCountdown+"R"
+    : "Core Slots: "+G.coreEntries+"/2";
+
+  // Roster
+  const roster = document.getElementById("rosterGrid");
+  roster.innerHTML = "";
+  G.players.forEach(function(pl) {
+    const sp = SPRITES[pl.race];
+    const active = pl.id === p.id && pl.alive && !G.over ? "active" : "";
+    const dead = !pl.alive ? "dead" : "";
+    roster.innerHTML +=
+      '<div class="p-box '+active+' '+dead+'" id="pbox_'+pl.id+'" data-tip="'+CLAN_INFO[pl.race].passive+'">' +
+      '<div class="portrait '+sp.quad+'" style="background-image:url(\''+sp.sheet+'\');"></div>' +
+      '<div style="flex:1;">' +
+      '<div style="display:flex; justify-content:space-between;">' +
+      '<strong style="color:'+pl.color+';">'+pl.name+' '+pl.race.split(" ")[0]+'</strong>' +
+      '<span style="color:var(--gold); font-weight:700;">'+pl.hp+'/'+pl.maxHp+' HP</span>' +
+      '</div>' +
+      '<div>ATK: +'+getAtk(pl)+' | DEF: '+getDef(pl)+' | Res: '+pl.res+'</div>' +
+      '<div>Ring '+pl.ring+' (Gate '+pl.gate+')</div>' +
+      '<div style="color:var(--muted);">Relic: '+(pl.myst ? pl.myst.split(" ")[0] : "None")+' | Sab: '+pl.sabs.length+'</div>' +
+      '</div></div>';
+
+    // Board Token Position
+    const tok = document.getElementById("tok_"+pl.id);
+    if (tok) {
+      tok.style.display = pl.alive ? "flex" : "none";
+      tok.classList.toggle("active-tok", pl.id === p.id && pl.alive && !G.over);
+      const radiusPct = [0, 44, 35, 26, 17, 5][pl.ring];
+      const angle = ((pl.gate - 1) * (Math.PI / 4)) + (pl.id * 0.14);
+      const x = 50 + Math.cos(angle) * radiusPct;
+      const y = 50 + Math.sin(angle) * radiusPct;
+      tok.style.left = x + "%";
+      tok.style.top = y + "%";
+    }
+  });
+
+  // Boss Bar
+  applySprite(document.getElementById("bossArt"), G.boss.id);
+  document.getElementById("bossName").textContent = G.bossDead ? "Ring 3 Boss: "+G.boss.name+" (DEFEATED)" : "Ring 3 Boss: "+G.boss.name;
+  document.getElementById("bossHp").textContent = G.boss.hp+" / "+G.boss.maxHp+" HP (Target "+G.boss.target+"+)";
+  document.getElementById("bossDesc").textContent = G.boss.desc;
+  document.getElementById("bossFill").style.width = ((G.boss.hp / G.boss.maxHp) * 100) + "%";
+
+  // Status Bar
+  const sb = document.getElementById("statusBar");
+  sb.innerHTML = G.over
+    ? "<strong style='color:var(--gold);'>Match Over! Click 'New Match' to play again.</strong>"
+    : "Active Turn: <strong style='color:"+p.color+";'>"+p.name+" "+p.race+"</strong> &bull; "+RINGS[p.ring];
+
+  // Enemy / Encounter Card
+  const mobBox = document.getElementById("mobBox");
+  if (p.enemy) {
+    mobBox.style.display = "flex";
+    applySprite(document.getElementById("mobArt"), p.enemy.art);
+    document.getElementById("mobTitle").textContent = p.enemy.name;
+    document.getElementById("mobStats").textContent = "Target: "+p.enemy.target+"+ | Fail DMG: "+p.enemy.dmg;
+    document.getElementById("mobTrait").textContent = p.enemy.trait;
+  } else if (p.ring === 3 && !G.bossDead && p.moved) {
+    mobBox.style.display = "flex";
+    applySprite(document.getElementById("mobArt"), G.boss.id);
+    document.getElementById("mobTitle").textContent = G.boss.name;
+    document.getElementById("mobStats").textContent = "Target: "+G.boss.target+"+ | Fail DMG: "+G.boss.dmg;
+    document.getElementById("mobTrait").textContent = "Strike the Ring 3 Boss to deal 1 Wound and earn +1 Cube!";
+  } else {
+    mobBox.style.display = "none";
+  }
+
+  // Controls
+  const isHumanTurn = !G.over && p.alive && !p.isBot;
+  document.getElementById("bFarm").disabled = !isHumanTurn || p.moved;
+  document.getElementById("bNorm").disabled = !isHumanTurn || p.moved || p.ring >= 5;
+  document.getElementById("bHard").disabled = !isHumanTurn || p.moved || p.ring >= 5;
+   document.getElementById("bFocus").disabled = !isHumanTurn || p.moved || p.res < 1 || p.freePath || p.ring >= 5;
+
+  const bReroll = document.getElementById("bReroll");
+  bReroll.style.display = p.race === "Tengu (elf)" ? "inline-block" : "none";
+  bReroll.disabled = !isHumanTurn || !p.moved || p.rerolled;
+
+  const canFight = p.enemy || (p.moved && p.ring === 3 && !G.bossDead) || (p.moved && p.ring === 5 && G.players.filter(function(x){ return x.alive && x.ring === 5; }).length >= 2);
+  document.getElementById("bAtk").disabled = !isHumanTurn || !canFight;
+
+  const bSkill = document.getElementById("bSkill");
+  bSkill.textContent = CLAN_INFO[p.race].btn;
+  bSkill.setAttribute("data-tip", CLAN_INFO[p.race].tip);
+  bSkill.disabled = !isHumanTurn || p.res < 1 || p.skillUsed;
+
+  const bSab = document.getElementById("bSab");
+  bSab.disabled = !isHumanTurn || p.sabs.length === 0;
+  bSab.textContent = p.sabs.length ? "Play " + p.sabs[0] : "Play Sabotage";
+  bSab.setAttribute("data-tip", p.sabs.length ? (SABOTAGE_TIPS[p.sabs[0]] || "Play sabotage card") : "Roll a natural 6 in combat to draw Sabotage cards.");
+
+  const bMyst = document.getElementById("bMyst");
+  bMyst.style.display = (p.myst && p.myst.indexOf("Warp") === 0 && !p.warpUsed) ? "inline-block" : "none";
+  bMyst.disabled = !isHumanTurn;
+
+  document.getElementById("bHeal").disabled = !isHumanTurn || p.res < 1 || p.hp >= p.maxHp || p.healedTurn;
+  document.getElementById("bWpn").disabled = !isHumanTurn || p.res < 1;
+  document.getElementById("bArm").disabled = !isHumanTurn || p.res < 1;
+  document.getElementById("bEnd").disabled = !isHumanTurn || !p.moved || !!p.enemy;
+  document.getElementById("bNew").style.display = G.over ? "inline-block" : "none";
 }
 </script>
 </body>
 </html>
+
