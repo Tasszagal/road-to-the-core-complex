@@ -134,10 +134,10 @@
       <li><strong>Oni (orc):</strong> <em>Passive:</em> +1 extra Resource on Harder Routes. <em>Spend 1 Cube:</em> +3 Attack for your next strike.</li>
       <li><strong>Shinobi (shadow):</strong> <em>Passive:</em> Take 0 Fail DMG on a 4+ roll. <em>Spend 1 Cube:</em> Bypass a Guardian without fighting or steal 1 Resource.</li>
     </ul>
-    <h3>3. Ring 3 Bosses &amp; The Core Final 1v1 Duel</h3>
+    <h3>3. Ring 3 Bosses &amp; The Core</h3>
     <ul>
       <li><strong>Ring 3 Bosses:</strong> <em>Raijin (beast)</em>, <em>Kagutsuchi (dragon)</em>, <em>Susanoo (hydra)</em>, and <em>Kyojin (colossus)</em>. Any players in Ring 3 may strike the Boss (<code>1d6 + ATK vs. Target # = 1 Wound</code>). If only <strong>1 player</strong> is in Ring 3, the Boss scales down to <strong>half HP</strong>!</li>
-      <li><strong>The Core (Ring 5 — 1v1 Final Showdown):</strong> Max <strong>2 players</strong> may enter The Core. Once the 1st warrior enters, a <strong>3-round countdown</strong> starts. If a 2nd player does not enter in time, the Core's gravity pulls in <strong>the closest and most powerful surviving warrior</strong> (highest Ring, then highest Attack + Defense + HP) to trigger a sudden-death <strong>1v1 Final Duel</strong> inside Ring 5!</li>
+      <li><strong>The Core (Ring 5):</strong> Max <strong>2 players</strong> may enter. Once the 1st enters, a <strong>3-round countdown</strong> starts—if no 2nd player enters in time, The Core collapses and nobody wins.</li>
     </ul>
   </div>
 </div>
@@ -156,7 +156,7 @@
     </div>
     <div data-tip="Each player starts with 10 HP, +1 Attack, 0 Defense, and 2 Resource Cubes.">
       <label style="font-size:0.78rem; color:var(--muted);">Ruleset</label><br>
-      <div style="margin-top:8px; color:var(--cyan); font-weight:700; font-size:0.82rem;">1-Page Tabletop Edition (v3.5 Core Duel)</div>
+      <div style="margin-top:8px; color:var(--cyan); font-weight:700; font-size:0.82rem;">1-Page Tabletop Edition (v3.4 Fixed)</div>
     </div>
   </div>
   <div id="playerSlots" class="setup-grid" style="margin-top:10px;"></div>
@@ -459,7 +459,7 @@ function launchGame() {
   G = {
     players:players, turn:0, round:1,
     boss:boss, bossDead:false,
-    coreEntries:0, coreCountdown:3, coreStarted:false, coreDuelTriggered:false,
+    coreEntries:0, coreCountdown:3, coreStarted:false,
     mystPool:MYSTICAL_DECK.slice().sort(function(){ return Math.random()-0.5; }),
     over:false
   };
@@ -499,10 +499,6 @@ function getDef(p) {
   let d = p.def;
   if (p.myst && p.myst.indexOf("Cloak") === 0) d += 1;
   return d;
-}
-
-function getPowerScore(p) {
-  return (p.ring * 100) + ((getAtk(p) + getDef(p)) * 10) + p.hp;
 }
 
 function pickOpponent(p) {
@@ -908,39 +904,21 @@ function runTowerPhase() {
 
   if (checkWinConditions()) return;
 
-  if (G.coreStarted && !G.coreDuelTriggered) {
-    G.coreCountdown--;
-    const inCore = G.players.filter(function(x) { return x.alive && x.ring === 5; });
-    if (inCore.length >= 2) {
-      G.coreDuelTriggered = true;
-    } else if (inCore.length === 1 && G.coreCountdown <= 0) {
-      G.coreDuelTriggered = true;
-      const contender = G.players
-        .filter(function(x) { return x.alive && x.ring < 5; })
-        .sort(function(a, b) { return getPowerScore(b) - getPowerScore(a); })[0];
-
-      if (contender) {
-        contender.ring = 5;
-        contender.enemy = null;
-        G.coreEntries = 2;
-        playSfx("win");
-        log("<strong style='color:var(--gold);'>CORE GRAVITY SURGE!</strong> The closest &amp; strongest contender, <strong>"+contender.name+" ("+contender.race+")</strong>, is pulled into Ring 5 for a <strong>1v1 Final Duel</strong> against <strong>"+inCore[0].name+"</strong>!");
-
-        G.players.forEach(function(other) {
-          if (other.alive && other.ring < 5) {
-            other.alive = false;
-            other.hp = 0;
-            log("<span style='color:var(--muted);'>"+other.name+" was sealed outside The Core!</span>");
-          }
-        });
-      }
-    }
-  }
-
+  // Ensure current turn holder wasn't just eliminated by towers
   let guard = 0;
   while (!G.players[G.turn].alive && guard < G.players.length) {
     G.turn = (G.turn + 1) % G.players.length;
     guard++;
+  }
+
+  if (G.coreStarted) {
+    G.coreCountdown--;
+    const inCore = G.players.filter(function(x) { return x.alive && x.ring === 5; }).length;
+    if (inCore < 2 && G.coreCountdown <= 0) {
+      G.over = true;
+      log("<strong style='color:var(--red);'>THE CORE COLLAPSED! No 2nd warrior entered in time—nobody wins!</strong>");
+      return;
+    }
   }
 
   G.round++;
@@ -980,9 +958,9 @@ function updateAll() {
   const p = cur();
 
   document.getElementById("roundLabel").textContent = G.round;
-  document.getElementById("coreBadge").textContent = G.coreDuelTriggered
-    ? "CORE 1v1 FINAL DUEL"
-    : (G.coreStarted ? "CORE DUEL IN: "+Math.max(0, G.coreCountdown)+"R" : "Core Slots: "+G.coreEntries+"/2");
+  document.getElementById("coreBadge").textContent = G.coreStarted
+    ? "CORE COUNTDOWN: "+G.coreCountdown+"R"
+    : "Core Slots: "+G.coreEntries+"/2";
 
   // Roster
   const roster = document.getElementById("rosterGrid");
@@ -1023,13 +1001,13 @@ function updateAll() {
   document.getElementById("bossName").textContent = G.bossDead ? "Ring 3 Boss: "+G.boss.name+" (DEFEATED)" : "Ring 3 Boss: "+G.boss.name;
   document.getElementById("bossHp").textContent = G.boss.hp+" / "+G.boss.maxHp+" HP (Target "+G.boss.target+"+)";
   document.getElementById("bossDesc").textContent = G.boss.desc;
-    document.getElementById("bossFill").style.width = ((G.boss.hp / G.boss.maxHp) * 100) + "%";
+  document.getElementById("bossFill").style.width = ((G.boss.hp / G.boss.maxHp) * 100) + "%";
 
   // Status Bar
   const sb = document.getElementById("statusBar");
   sb.innerHTML = G.over
     ? "<strong style='color:var(--gold);'>Match Over! Click 'New Match' to play again.</strong>"
-    : "Active Turn: <strong style='color:" + p.color + ";'>" + p.name + " " + p.race + "</strong> &bull; " + RINGS[p.ring];
+    : "Active Turn: <strong style='color:"+p.color+";'>"+p.name+" "+p.race+"</strong> &bull; "+RINGS[p.ring];
 
   // Enemy / Encounter Card
   const mobBox = document.getElementById("mobBox");
@@ -1037,13 +1015,13 @@ function updateAll() {
     mobBox.style.display = "flex";
     applySprite(document.getElementById("mobArt"), p.enemy.art);
     document.getElementById("mobTitle").textContent = p.enemy.name;
-    document.getElementById("mobStats").textContent = "Target: " + p.enemy.target + "+ | Fail DMG: " + p.enemy.dmg;
+    document.getElementById("mobStats").textContent = "Target: "+p.enemy.target+"+ | Fail DMG: "+p.enemy.dmg;
     document.getElementById("mobTrait").textContent = p.enemy.trait;
   } else if (p.ring === 3 && !G.bossDead && p.moved) {
     mobBox.style.display = "flex";
     applySprite(document.getElementById("mobArt"), G.boss.id);
     document.getElementById("mobTitle").textContent = G.boss.name;
-    document.getElementById("mobStats").textContent = "Target: " + G.boss.target + "+ | Fail DMG: " + G.boss.dmg;
+    document.getElementById("mobStats").textContent = "Target: "+G.boss.target+"+ | Fail DMG: "+G.boss.dmg;
     document.getElementById("mobTrait").textContent = "Strike the Ring 3 Boss to deal 1 Wound and earn +1 Cube!";
   } else {
     mobBox.style.display = "none";
@@ -1054,6 +1032,7 @@ function updateAll() {
   document.getElementById("bFarm").disabled = !isHumanTurn || p.moved;
   document.getElementById("bNorm").disabled = !isHumanTurn || p.moved || p.ring >= 5;
   document.getElementById("bHard").disabled = !isHumanTurn || p.moved || p.ring >= 5;
+  document.getElementById("bFocus").disabled = !isHumanTurn || p.moved || p.res < 1 || p.freePath ||
   document.getElementById("bFocus").disabled = !isHumanTurn || p.moved || p.res < 1 || p.freePath || p.ring >= 5;
 
   const bReroll = document.getElementById("bReroll");
@@ -1086,4 +1065,3 @@ function updateAll() {
 </script>
 </body>
 </html>
-
