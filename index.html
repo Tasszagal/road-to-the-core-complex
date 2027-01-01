@@ -1023,7 +1023,7 @@ function updateAll() {
   document.getElementById("bossName").textContent = G.bossDead ? "Ring 3 Boss: "+G.boss.name+" (DEFEATED)" : "Ring 3 Boss: "+G.boss.name;
   document.getElementById("bossHp").textContent = G.boss.hp+" / "+G.boss.maxHp+" HP (Target "+G.boss.target+"+)";
   document.getElementById("bossDesc").textContent = G.boss.desc;
-  document.getElementById("bossFill").style.width = ((G.boss.hp / G.boss.maxHp) * 100) + "%";
+    document.getElementById("bossFill").style.width = ((G.boss.hp / G.boss.maxHp) * 100) + "%";
 
   // Status Bar
   const sb = document.getElementById("statusBar");
@@ -1086,3 +1086,4 @@ function updateAll() {
 </script>
 </body>
 </html>
+
